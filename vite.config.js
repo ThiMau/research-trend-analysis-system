@@ -37,6 +37,10 @@ export default defineConfig({
       '/payments': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+      },
+      '/reports': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
       }
     }
   }

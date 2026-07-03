@@ -1,0 +1,332 @@
+import React, { useState, useEffect } from "react";
+import "./SyncManagement.css";
+import adminService from "../../../Services/adminService";
+import {
+  RefreshCw,
+  Search,
+  Play,
+  AlertOctagon,
+  CheckCircle,
+  XCircle,
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  Mail,
+  User,
+  Plus,
+} from "lucide-react";
+
+export default function SyncManagement() {
+  const [logs, setLogs] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [pageSize] = useState(10);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Trigger form state
+  const [sourceId, setSourceId] = useState("1");
+  const [query, setQuery] = useState("");
+  const [triggering, setTriggering] = useState(false);
+
+  // Notification state
+  const [notification, setNotification] = useState(null);
+
+  const showNotification = (message, type = "success") => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 4000);
+  };
+
+  const fetchLogs = async (page = 0) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await adminService.getSyncLogs(page, pageSize);
+      if (response && response.result) {
+        setLogs(response.result.content || []);
+        setTotalPages(response.result.totalPages || 0);
+        setCurrentPage(response.result.number || 0);
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Failed to fetch synchronization logs.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchLogs(0);
+  }, []);
+
+  const handleTriggerSync = async (e) => {
+    e.preventDefault();
+    if (!query.trim()) {
+      showNotification("Please enter a search query for OpenAlex.", "error");
+      return;
+    }
+
+    try {
+      setTriggering(true);
+      const response = await adminService.triggerSync(Number(sourceId), query.trim());
+      if (response.code === 1000 || response.code === 0) {
+        showNotification(response.message || "Sync job triggered successfully!", "success");
+        setQuery(""); // Clear query input
+        fetchLogs(0); // Refresh logs
+      } else {
+        showNotification(response.message || "Failed to trigger sync job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification(err.response?.data?.message || "Error triggering synchronization.", "error");
+    } finally {
+      setTriggering(false);
+    }
+  };
+
+  const handleRetryJob = async (jobId) => {
+    try {
+      setLoading(true);
+      const response = await adminService.retrySyncJob(jobId);
+      if (response.code === 1000 || response.code === 0) {
+        showNotification("Sync job retry triggered successfully!", "success");
+        fetchLogs(currentPage);
+      } else {
+        showNotification(response.message || "Failed to retry sync job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error retrying sync job.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusIcon = (status) => {
+    switch (status?.toUpperCase()) {
+      case "COMPLETED":
+      case "SUCCESS":
+        return <CheckCircle size={14} className="status-icon success" />;
+      case "RUNNING":
+      case "PROCESSING":
+        return <Clock size={14} className="status-icon running spinning" />;
+      case "FAILED":
+        return <XCircle size={14} className="status-icon failed" />;
+      default:
+        return <AlertOctagon size={14} className="status-icon" />;
+    }
+  };
+
+  return (
+    <div className="sync-management-container">
+      {/* Header */}
+      <div className="sync-management-header">
+        <div className="header-text">
+          <h1>Data Synchronization</h1>
+          <p>Import and sync academic paper metadata from OpenAlex API based on topics and search terms.</p>
+        </div>
+        <button className="refresh-btn" onClick={() => fetchLogs(currentPage)} disabled={loading}>
+          <RefreshCw size={18} className={loading ? "spinning" : ""} /> Refresh Logs
+        </button>
+      </div>
+
+      {/* Notifications Banner */}
+      {notification && (
+        <div className={`notification-banner ${notification.type}`}>
+          {notification.type === "success" ? <CheckCircle size={18} /> : <AlertOctagon size={18} />}
+          <span>{notification.message}</span>
+        </div>
+      )}
+
+      {/* Main Content Layout */}
+      <div className="sync-grid-layout">
+        {/* Trigger Sync Panel */}
+        <div className="sync-panel-card trigger-card">
+          <div className="panel-header">
+            <Database size={20} className="header-icon" />
+            <h2>Trigger New Sync Job</h2>
+          </div>
+          <form onSubmit={handleTriggerSync} className="trigger-form">
+            <div className="form-group">
+              <label htmlFor="sourceId">Source Database</label>
+              <select
+                id="sourceId"
+                value={sourceId}
+                onChange={(e) => setSourceId(e.target.value)}
+                className="form-select"
+              >
+                <option value="1">OpenAlex API (Default)</option>
+                <option value="2">Other Source</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="query">OpenAlex Query (Topic or Concept) *</label>
+              <div className="query-input-wrapper">
+                <Search size={16} className="search-icon" />
+                <input
+                  type="text"
+                  id="query"
+                  placeholder="e.g. artificial intelligence, carbon footprint..."
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  disabled={triggering}
+                  className="form-input"
+                />
+              </div>
+              <p className="input-helper">
+                This query will pull publications matching this term from the OpenAlex open database.
+              </p>
+            </div>
+
+            <button type="submit" className="submit-trigger-btn" disabled={triggering}>
+              {triggering ? (
+                <>
+                  <RefreshCw size={16} className="spinning" />
+                  <span>Triggering Job...</span>
+                </>
+              ) : (
+                <>
+                  <Play size={16} />
+                  <span>Start Synchronization</span>
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        {/* Sync History Logs Panel */}
+        <div className="sync-panel-card logs-card">
+          <div className="panel-header">
+            <RefreshCw size={20} className="header-icon" />
+            <h2>Sync Activity Logs</h2>
+          </div>
+
+          <div className="table-card">
+            {loading && logs.length === 0 ? (
+              <div className="loading-wrapper">
+                <div className="spinner"></div>
+                <p>Fetching synchronization logs...</p>
+              </div>
+            ) : error ? (
+              <div className="error-wrapper">
+                <AlertOctagon size={48} color="#ef4444" />
+                <p>{error}</p>
+                <button className="retry-btn" onClick={() => fetchLogs(0)}>
+                  Retry Load
+                </button>
+              </div>
+            ) : logs.length === 0 ? (
+              <div className="empty-wrapper">
+                <Database size={48} className="empty-icon" />
+                <p>No synchronization job history found.</p>
+              </div>
+            ) : (
+              <div className="table-wrapper">
+                <table className="premium-table">
+                  <thead>
+                    <tr>
+                      <th>Job ID</th>
+                      <th>Source</th>
+                      <th>Triggered By</th>
+                      <th>Status</th>
+                      <th>Added</th>
+                      <th>Updated</th>
+                      <th>Started At</th>
+                      <th>Finished At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {logs.map((job) => {
+                      const formatDate = (dateStr) => {
+                        if (!dateStr) return "-";
+                        return new Date(dateStr).toLocaleString("vi-VN", {
+                          year: "numeric",
+                          month: "2-digit",
+                          day: "2-digit",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        });
+                      };
+
+                      const isFailed = job.status?.toUpperCase() === "FAILED";
+
+                      return (
+                        <tr key={job.syncJobId}>
+                          <td><strong>#{job.syncJobId}</strong></td>
+                          <td>
+                            <span className="source-label">{job.sourceName || `Source #${job.sourceId}`}</span>
+                          </td>
+                          <td>
+                            <div className="user-info-cell">
+                              <Mail size={12} className="cell-icon" />
+                              <span>{job.triggeredByEmail || "System"}</span>
+                            </div>
+                          </td>
+                          <td>
+                            <span className={`badge status-${job.status?.toLowerCase()}`}>
+                              {getStatusIcon(job.status)}
+                              <span>{job.status}</span>
+                            </span>
+                            {job.errorMessage && (
+                              <div className="error-tooltip" title={job.errorMessage}>
+                                <AlertOctagon size={12} className="error-icon" />
+                                <span>Hover for error</span>
+                              </div>
+                            )}
+                          </td>
+                          <td className="count-col">{job.addedCount ?? 0}</td>
+                          <td className="count-col">{job.updatedCount ?? 0}</td>
+                          <td>{formatDate(job.startedAt)}</td>
+                          <td>{formatDate(job.finishedAt)}</td>
+                          <td>
+                            {isFailed ? (
+                              <button
+                                className="action-btn retry-btn-sm"
+                                onClick={() => handleRetryJob(job.syncJobId)}
+                                title="Retry synchronization job"
+                              >
+                                <RefreshCw size={12} /> Retry
+                              </button>
+                            ) : (
+                              <span className="no-actions">-</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="pagination-bar">
+                <button
+                  className="page-nav-btn"
+                  onClick={() => fetchLogs(currentPage - 1)}
+                  disabled={currentPage === 0 || loading}
+                >
+                  <ChevronLeft size={16} /> Prev
+                </button>
+                <span className="page-indicator">
+                  Page {currentPage + 1} of {totalPages}
+                </span>
+                <button
+                  className="page-nav-btn"
+                  onClick={() => fetchLogs(currentPage + 1)}
+                  disabled={currentPage >= totalPages - 1 || loading}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

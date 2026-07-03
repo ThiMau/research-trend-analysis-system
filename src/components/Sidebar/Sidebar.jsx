@@ -9,6 +9,8 @@ import {
   Headset,
   LogOut,
   Users,
+  Package,
+  Database,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import authService from "../../Services/authService";
@@ -92,11 +94,25 @@ export default function Sidebar() {
               <span>User Management</span>
             </div>
             <div
+              className={`menu-item ${isActive("/admin/premiums") ? "active" : ""}`}
+              onClick={() => navigate("/admin/premiums")}
+            >
+              <Package size={18} />
+              <span>Premium Management</span>
+            </div>
+            <div
               className={`menu-item ${isActive("/admin/reports") ? "active" : ""}`}
               onClick={() => navigate("/admin/reports")}
             >
               <FileText size={18} />
               <span>Report Management</span>
+            </div>
+            <div
+              className={`menu-item ${isActive("/admin/sync") ? "active" : ""}`}
+              onClick={() => navigate("/admin/sync")}
+            >
+              <Database size={18} />
+              <span>Data Sync</span>
             </div>
           </>
         )}

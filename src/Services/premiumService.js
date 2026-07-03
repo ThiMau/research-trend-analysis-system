@@ -2,12 +2,12 @@ import axiosClient from "../Api/axiosClient";
 
 const premiumService = {
   /**
-   * Lấy danh sách Premium Packages
-   * GET /premiums
+   * Lấy danh sách Premium Packages active cho User
+   * GET /api/member/subscription/packages
    */
   async getPremiumPackages() {
     try {
-      const response = await axiosClient.get("/premiums");
+      const response = await axiosClient.get("/api/member/subscription/packages");
       return response.data;
     } catch (error) {
       console.error("Get Premium Packages Error:", error);

@@ -40,9 +40,12 @@ export default function UserManagement() {
     try {
       setLoading(true);
       setError(null);
-      const data = await adminService.getUsers();
+      const data = await adminService.getUsers(0, 100);
       if (data && data.result) {
-        setUsers(data.result);
+        const list = Array.isArray(data.result)
+          ? data.result
+          : (data.result.content || []);
+        setUsers(list);
       } else {
         setUsers([]);
       }

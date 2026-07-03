@@ -72,7 +72,13 @@ export default function Premium() {
       }
     } catch (error) {
       console.error(error);
-      alert("Cannot create invoice or payment.");
+      const backendError = error.response?.data;
+      if (backendError?.code === 1060 || backendError?.message?.toLowerCase().includes("pending invoice")) {
+        alert("You have a pending invoice! Redirecting you to your Billing & Payment History to complete or cancel it.");
+        navigate("/payment-history");
+      } else {
+        alert(backendError?.message || "Cannot create invoice or payment. Please verify your payment integration setup.");
+      }
     } finally {
       setLoading(false);
     }
