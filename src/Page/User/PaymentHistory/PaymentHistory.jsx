@@ -15,15 +15,13 @@ export default function PaymentHistory() {
   const loadHistory = async () => {
     try {
       setLoading(true);
-
-      const response = await paymentService.getPaymentHistory();
-
+      const response = await paymentService.getInvoices();
       if (response.code === 1000 || response.code === 0) {
         setHistory(response.result);
       }
     } catch (error) {
       console.error(error);
-      alert("Cannot load payment history.");
+      alert("Cannot load invoice history.");
     } finally {
       setLoading(false);
     }

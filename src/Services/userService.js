@@ -228,7 +228,7 @@ const userService = {
 
   createReport: async (data) => {
     const response = await axiosClient.post(
-      "/api/member/reports",
+      "/reports",
       data
     );
     return response.data;
@@ -236,7 +236,7 @@ const userService = {
 
   getMyReports: async () => {
     const response = await axiosClient.get(
-      "/api/member/reports/my"
+      "/reports/my"
     );
     return response.data;
   },

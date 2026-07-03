@@ -1,56 +1,199 @@
-.payment-history{
-    background:#fff;
-    border-radius:15px;
-    padding:20px;
-    box-shadow:0 5px 18px rgba(0,0,0,.08);
-    overflow:auto;
+.payment-history-container {
+  width: 100%;
 }
 
-.payment-history table{
-    width:100%;
-    border-collapse:collapse;
+.table-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
 }
 
-.payment-history th{
-    text-align:left;
-    background:#2563eb;
-    color:#fff;
-    padding:12px;
+body.dark-mode .table-card {
+  background: #1e1e24;
+  border-color: #334155;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 }
 
-.payment-history td{
-    padding:12px;
-    border-bottom:1px solid #eee;
+.table-wrapper {
+  overflow-x: auto;
 }
 
-.payment-history tr:hover{
-    background:#f8fafc;
+.premium-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
 }
 
-.empty{
-    text-align:center;
-    padding:40px;
-    color:#777;
+.premium-table th {
+  background: #f8fafc;
+  padding: 16px 20px;
+  font-weight: 600;
+  color: #1e293b;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.status{
-    padding:6px 12px;
-    border-radius:8px;
-    font-size:13px;
-    font-weight:600;
+body.dark-mode .premium-table th {
+  background: #15151a;
+  color: #f1f5f9;
+  border-bottom-color: #334155;
 }
 
-.status.SUCCESS{
-    background:#dcfce7;
-    color:#15803d;
+.premium-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  vertical-align: middle;
 }
 
-.status.PENDING{
-    background:#fef3c7;
-    color:#b45309;
+body.dark-mode .premium-table td {
+  color: #cbd5e1;
+  border-bottom-color: #334155;
 }
 
-.status.FAILED{
-    background:#fee2e2;
-    color:#dc2626;
+.premium-table tr:hover {
+  background: #f8fafc;
+}
+
+body.dark-mode .premium-table tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-row-cell {
+  text-align: center;
+  padding: 60px 20px !important;
+  color: #64748b;
+}
+
+.empty-icon {
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.date-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cell-icon {
+  color: #64748b;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.original-price-cell {
+  color: #64748b;
+}
+
+.discount-percent-cell {
+  text-align: center;
+}
+
+.discount-percentage {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.no-discount {
+  color: #94a3b8;
+}
+
+.final-price-cell {
+  color: #0f172a;
+}
+
+body.dark-mode .final-price-cell {
+  color: #f8fafc;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge.status-paid {
+  background-color: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+}
+
+.badge.status-pending {
+  background-color: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+}
+
+.badge.status-cancelled,
+.badge.status-canceled {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.status-icon {
+  flex-shrink: 0;
+}
+
+/* Action Buttons */
+.action-buttons-cell {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+}
+
+.action-btn.pay-now {
+  background-color: #2563eb;
+  color: white;
+}
+
+.action-btn.pay-now:hover {
+  background-color: #1d4ed8;
+}
+
+.action-btn.pay-now:disabled,
+.action-btn.cancel-invoice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.action-btn.cancel-invoice {
+  background-color: transparent;
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+.action-btn.cancel-invoice:hover {
+  background-color: rgba(239, 68, 68, 0.05);
+}
+
+.completed-action {
+  color: #94a3b8;
+  padding-left: 10px;
 }

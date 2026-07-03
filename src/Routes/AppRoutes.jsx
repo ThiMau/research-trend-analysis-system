@@ -20,6 +20,8 @@ import Profile from "../Page/User/Profile/Profile";
 import ProtectedRoute from "./ProtectedRoute";
 import UserManagement from "../Page/Admin/UserManagement/UserManagement";
 import ReportManagement from "../Page/Admin/ReportManagement/ReportManagement";
+import PremiumPackageManagement from "../Page/Admin/PremiumPackageManagement/PremiumPackageManagement";
+import SyncManagement from "../Page/Admin/SyncManagement/SyncManagement";
 
 import Sidebar from "../components/Sidebar/Sidebar";
 import SearchBar from "../components/SearchBar/SearchBar";
@@ -287,6 +289,28 @@ function AppRoutes() {
             <ProtectedRoute allowedRoles={["ADMIN"]}>
               <MainLayout>
                 <ReportManagement />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/premiums"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <PremiumPackageManagement />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/sync"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <SyncManagement />
               </MainLayout>
             </ProtectedRoute>
           }

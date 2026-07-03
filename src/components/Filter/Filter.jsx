@@ -39,7 +39,10 @@ export default function Filter({ onChange }) {
                 axiosClient.get("/api/member/papers/filters/journals")
             ]);
 
-            setFields(fieldRes.data.result || []);
+            const fieldsList = Array.isArray(fieldRes.data.result)
+                ? fieldRes.data.result
+                : (fieldRes.data.result?.content || []);
+            setFields(fieldsList);
             setYears(yearRes.data.result || []);
             setTopics(topicRes.data.result || []);
             setKeywords(keywordRes.data.result || []);
@@ -66,7 +69,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("fieldId", e.target.value)}
             >
                 <option value="">All Fields</option>
-                {fields.map(field => (
+                {Array.isArray(fields) && fields.map(field => (
                     <option key={field.fieldId} value={field.fieldId}>
                         {field.fieldName}
                     </option>
@@ -79,7 +82,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("topicId", e.target.value)}
             >
                 <option value="">All Topics</option>
-                {topics.map(topic => (
+                {Array.isArray(topics) && topics.map(topic => (
                     <option key={topic.value} value={topic.value}>
                         {topic.label}
                     </option>
@@ -92,7 +95,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("keyword", e.target.value)}
             >
                 <option value="">All Keywords</option>
-                {keywords.map(item => (
+                {Array.isArray(keywords) && keywords.map(item => (
                     <option key={item.value} value={item.value}>
                         {item.label}
                     </option>
@@ -105,7 +108,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("journal", e.target.value)}
             >
                 <option value="">All Journals</option>
-                {journals.map(item => (
+                {Array.isArray(journals) && journals.map(item => (
                     <option key={item.value} value={item.value}>
                         {item.label}
                     </option>
@@ -118,7 +121,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("fromYear", e.target.value)}
             >
                 <option value="">From Year</option>
-                {years.map(item => (
+                {Array.isArray(years) && years.map(item => (
                     <option key={item.value} value={item.value}>
                         {item.label}
                     </option>
@@ -131,7 +134,7 @@ export default function Filter({ onChange }) {
                 onChange={(e) => handleChange("toYear", e.target.value)}
             >
                 <option value="">To Year</option>
-                {years.map(item => (
+                {Array.isArray(years) && years.map(item => (
                     <option key={item.value} value={item.value}>
                         {item.label}
                     </option>

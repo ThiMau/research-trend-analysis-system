@@ -3,11 +3,11 @@ import axiosClient from "../Api/axiosClient";
 const paymentService = {
   /**
    * Tạo Invoice
-   * POST /invoices
+   * POST /api/member/invoices
    */
   async createInvoice(premiumId) {
     try {
-      const response = await axiosClient.post("/invoices", {
+      const response = await axiosClient.post("/api/member/invoices", {
         premiumId,
       });
 
@@ -36,24 +36,37 @@ const paymentService = {
   },
 
   /**
-   * Lịch sử thanh toán
-   * GET /api/member/payment/history
+   * Danh sách hóa đơn (Invoices)
+   * GET /api/member/invoices
    */
-  async getPaymentHistory() {
+  async getInvoices() {
     try {
-      const response = await axiosClient.get(
-        "/api/member/payment/history"
-      );
+      const response = await axiosClient.get("/api/member/invoices");
 
       return response.data;
     } catch (error) {
-      console.error("Get Payment History Error:", error);
+      console.error("Get Invoices Error:", error);
       throw error;
     }
   },
 
   /**
-   * Xác nhận thanh toán qua Webhook (FE gọi trực tiếp hỗ trợ localhost)
+   * Hủy hóa đơn (Cancel Invoice)
+   * PATCH /api/member/invoices/{invoiceId}/cancel
+   */
+  async cancelInvoice(invoiceId) {
+    try {
+      const response = await axiosClient.patch(`/api/member/invoices/${invoiceId}/cancel`);
+
+      return response.data;
+    } catch (error) {
+      console.error("Cancel Invoice Error:", error);
+      throw error;
+    }
+  },
+
+  /**
+   * Webhook nhận xác nhận thanh toán (nếu FE gọi trực tiếp)
    * POST /api/payment/webhook
    */
   async confirmPayment(orderCode) {
