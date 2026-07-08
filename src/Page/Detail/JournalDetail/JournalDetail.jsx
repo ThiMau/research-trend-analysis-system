@@ -113,19 +113,27 @@ const JournalDetail = () => {
             : "Follow Journal"}
         </button>
       </div>
-      <h1>{journal.name || journal.title}</h1>
-
-      <div className="journal-meta">
-        <span>ISSN: {journal.issn || "N/A"}</span>
-        <span>Publisher: {journal.publisher || "N/A"}</span>
-        <span>Status: {journal.status || "N/A"}</span>
-      </div>
-
-
-      <div className="journal-stats">
-        <div className="stat-card">
-          <h3>{papers.length}</h3>
-          <p>Papers</p>
+      
+      <div className="journal-header">
+        <div className="journal-avatar">
+          {(journal.name || journal.title)
+            ?.charAt(0)
+            ?.toUpperCase()}
+        </div>
+        <div>
+          <h1>{journal.name || journal.title}</h1>
+          <p>
+            <strong>ISSN:</strong> {journal.issn || "N/A"}
+          </p>
+          <p>
+            <strong>Publisher:</strong> {journal.publisher || "N/A"}
+          </p>
+          <p>
+            <strong>Status:</strong> {journal.status || "N/A"}
+          </p>
+          <p>
+            <strong>Total Papers:</strong> {papers.length}
+          </p>
         </div>
       </div>
 
@@ -135,24 +143,34 @@ const JournalDetail = () => {
         {papers.length === 0 ? (
           <p>No papers found for this journal.</p>
         ) : (
-          papers.map((paper) => {
-            const paperId = paper.paperId || paper.id;
+          <>
+            {papers.map((paper) => {
+              const paperId = paper.paperId || paper.id;
 
-            return (
-              <div
-                key={paperId}
-                className="paper-card clickable"
-                onClick={() => navigate(`/papers/${paperId}`)}
-              >
-                <h3>{paper.title}</h3>
-                <p>{paper.paperAbstract?.slice(0, 180) || "No abstract available."}...</p>
-                <div className="paper-footer">
-                  <span>{paper.publicationYear || "N/A"}</span>
-                  <span>Citations: {paper.citationCount ?? "N/A"}</span>
+              return (
+                <div
+                  key={paperId}
+                  className="paper-card clickable"
+                  onClick={() => navigate(`/papers/${paperId}`)}
+                >
+                  <h3>{paper.title}</h3>
+                  <p>{paper.paperAbstract?.slice(0, 180) || "No abstract available."}...</p>
+                  <div className="paper-footer">
+                    <span>{paper.publicationYear || "N/A"}</span>
+                    <span>Citations: {paper.citationCount ?? "N/A"}</span>
+                  </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+            <div className="view-more-container">
+              <button 
+                className="view-more-btn"
+                onClick={() => navigate(`/search?keyword=${encodeURIComponent(journal.name || journal.title)}`)}
+              >
+                View More Related Publications
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

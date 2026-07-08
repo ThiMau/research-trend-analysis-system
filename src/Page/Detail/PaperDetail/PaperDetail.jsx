@@ -4,12 +4,14 @@ import userService from "../../../Services/userService";
 import "./PaperDetail.css";
 import SaveToFolder from "../../../components/Folder/SaveToFolder";
 import bookmarkService from "../../../Services/bookmarkService";
+import CitationGraph from "../../../components/CitationGraph/CitationGraph";
 
 const PaperDetail = () => {
   const { paperId } = useParams();
 
   const [paper, setPaper] = useState(null);
   const [showFolder, setShowFolder] = useState(false);
+  const [showCitationGraph, setShowCitationGraph] = useState(false);
   const [journalDetail, setJournalDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -101,6 +103,12 @@ const PaperDetail = () => {
             onClick={() => setShowFolder(true)}
           >
             Save to Folder
+          </button>
+          <button
+            onClick={() => setShowCitationGraph(true)}
+            className="citation-graph-btn"
+          >
+            Citation Knowledge Graph
           </button>
           <button
             onClick={() =>
@@ -217,8 +225,13 @@ const PaperDetail = () => {
             setShowFolder(false)
           }
         />
-      )
-      }
+      )}
+      {showCitationGraph && (
+        <CitationGraph
+          paperId={paper.paperId}
+          onClose={() => setShowCitationGraph(false)}
+        />
+      )}
     </div>
   );
 };

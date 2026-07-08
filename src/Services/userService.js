@@ -241,6 +241,25 @@ const userService = {
     return response.data;
   },
 
+  // ======================
+  // CITATION GRAPH
+  // ======================
+
+  getCitationGraph: async (paperId) => {
+    const response = await axiosClient.get(`/api/member/papers/${paperId}/citation-graph`);
+    return response.data;
+  },
+
+  getPaperPreview: async (openAlexId) => {
+    const response = await axiosClient.get(`/api/member/papers/openalex/${openAlexId}/preview`);
+    return response.data;
+  },
+
+  getAuthorPreview: async (authorId) => {
+    const response = await axiosClient.get(`/api/member/papers/authors/openalex/${authorId}/preview`);
+    return response.data;
+  },
+
 };
 
 export default userService;

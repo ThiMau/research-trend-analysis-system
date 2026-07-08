@@ -175,37 +175,47 @@ item.authorId===Number(authorId)
             No publications found.
           </p>
         ) : (
-          papers.map((paper) => (
-            <Link
-              key={paper.paperId}
-              to={`/papers/${paper.paperId}`}
-              className="paper-card"
-            >
-              <h3>
-                {paper.title}
-              </h3>
+          <>
+            {papers.map((paper) => (
+              <Link
+                key={paper.paperId}
+                to={`/papers/${paper.paperId}`}
+                className="paper-card"
+              >
+                <h3>
+                  {paper.title}
+                </h3>
 
-              <p>
-                {paper.publicationYear}
-              </p>
+                <p>
+                  {paper.publicationYear}
+                </p>
 
-              <p>
-                Journal:
-                {" "}
-                {
-                  paper.journalName
-                }
-              </p>
+                <p>
+                  Journal:
+                  {" "}
+                  {
+                    paper.journalName
+                  }
+                </p>
 
-              <p>
-                Citations:
-                {" "}
-                {
-                  paper.citationCount
-                }
-              </p>
-            </Link>
-          ))
+                <p>
+                  Citations:
+                  {" "}
+                  {
+                    paper.citationCount
+                  }
+                </p>
+              </Link>
+            ))}
+            <div className="view-more-container">
+              <button 
+                className="view-more-btn"
+                onClick={() => navigate(`/search?keyword=${encodeURIComponent(author.fullName)}`)}
+              >
+                View More Related Publications
+              </button>
+            </div>
+          </>
         )}
       </div>
     </div>

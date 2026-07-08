@@ -111,3 +111,28 @@ background: #6b7280;
 .back-button:hover {
   background: #1d4ed8;
 }
+
+.view-more-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 25px;
+}
+
+.view-more-btn {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  transition: all 0.25s ease;
+}
+
+.view-more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+  opacity: 0.95;
+}

@@ -124,32 +124,23 @@ const TopicDetail = () => {
 
         </div>
 
-        <h1>{topic.topicName}</h1>
-
-        <div className="topic-meta">
-
-          <span>
-            Papers : {topic.paperCount}
-          </span>
-
-        </div>
-
-        <div className="topic-description">
-
-          {topic.description ||
-            "No description available."}
-
-        </div>
-
       </div>
 
-      <div className="topic-stats">
-
-        <div className="stat-card">
-          <h3>{topic.paperCount}</h3>
-          <p>Total Papers</p>
+      <div className="topic-header">
+        <div className="topic-avatar">
+          {topic.topicName
+            ?.charAt(0)
+            ?.toUpperCase()}
         </div>
-
+        <div>
+          <h1>{topic.topicName}</h1>
+          <p>
+            <strong>Total Papers:</strong> {topic.paperCount}
+          </p>
+          <div className="topic-description">
+            {topic.description || "No description available."}
+          </div>
+        </div>
       </div>
 
       <div className="papers-section">
@@ -159,43 +150,53 @@ const TopicDetail = () => {
         {papers.length === 0 ? (
           <p>No papers found.</p>
         ) : (
-          papers.map((paper) => (
-            <div
-              key={paper.paperId}
-              className="paper-card clickable"
-              onClick={() =>
-                navigate(`/papers/${paper.paperId}`)
-              }
-            >
-              <h3>{paper.title}</h3>
+          <>
+            {papers.map((paper) => (
+              <div
+                key={paper.paperId}
+                className="paper-card clickable"
+                onClick={() =>
+                  navigate(`/papers/${paper.paperId}`)
+                }
+              >
+                <h3>{paper.title}</h3>
 
-              <p>
-                {paper.paperAbstract
-                  ? paper.paperAbstract.slice(0, 180)
-                  : "No abstract available."}
-                ...
-              </p>
+                <p>
+                  {paper.paperAbstract
+                    ? paper.paperAbstract.slice(0, 180)
+                    : "No abstract available."}
+                  ...
+                </p>
 
-              <div className="paper-footer">
+                <div className="paper-footer">
 
-                <span>
-                  {paper.publicationYear}
-                </span>
+                  <span>
+                    {paper.publicationYear}
+                  </span>
 
-                <span>
-                  {paper.journalName}
-                </span>
+                  <span>
+                    {paper.journalName}
+                  </span>
 
-                <span>
-                  Citations :
-                  {" "}
-                  {paper.citationCount}
-                </span>
+                  <span>
+                    Citations :
+                    {" "}
+                    {paper.citationCount}
+                  </span>
+
+                </div>
 
               </div>
-
+            ))}
+            <div className="view-more-container">
+              <button 
+                className="view-more-btn"
+                onClick={() => navigate(`/search?keyword=${encodeURIComponent(topic.topicName)}`)}
+              >
+                View More Related Publications
+              </button>
             </div>
-          ))
+          </>
         )}
 
       </div>
