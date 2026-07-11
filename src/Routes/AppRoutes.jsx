@@ -10,6 +10,7 @@ import Search from "../Page/User/Search/Search";
 import TrendAnalytic from "../Page/User/TrendAnalytic/TrendAnalytic";
 import MyLibrary from "../Page/User/MyLibrary/MyLibrary";
 import Report from "../Page/User/Report/Report";
+import NotificationPage from "../Page/User/NotificationPage/NotificationPage";
 
 import PaperDetail from "../Page/Detail/PaperDetail/PaperDetail";
 import AuthorDetail from "../Page/Detail/AuthorDetail/AuthorDetail";
@@ -267,6 +268,17 @@ function AppRoutes() {
             <ProtectedRoute>
               <MainLayout>
                 <Report />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <NotificationPage />
               </MainLayout>
             </ProtectedRoute>
           }

@@ -7,7 +7,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #0a2c66;
+  color: #183b72;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +56,7 @@
 
 .notification-header h4 {
   margin: 0;
-  color: #0a2c66;
+  color: #183b72;
 }
 
 .close-btn {
@@ -92,7 +92,7 @@
 
   border-radius: 8px;
 
-  background: #0a2c66;
+  background: #183b72;
   color: white;
 
   display: flex;
@@ -103,7 +103,7 @@
 .notification-content h5 {
   margin: 0;
   font-size: 14px;
-  color: #0a2c66;
+  color: #183b72;
 }
 
 .notification-content p {
@@ -124,7 +124,7 @@
 
 .notification-footer button {
   border: none;
-  background: #0a2c66;
+  background: #183b72;
   color: white;
 
   padding: 8px 16px;
