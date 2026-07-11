@@ -32,6 +32,31 @@ const premiumService = {
       throw error;
     }
   },
+
+  /**
+   * Phân tích mức độ trùng lặp bài báo (Similarity Analysis)
+   * POST /api/premium/similarity/analyze
+   * Content-Type: multipart/form-data
+   */
+  async analyzeSimilarity(file) {
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await axiosClient.post(
+        "/api/premium/similarity/analyze",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Similarity Analysis Error:", error);
+      throw error;
+    }
+  },
 };
 
 export default premiumService;
