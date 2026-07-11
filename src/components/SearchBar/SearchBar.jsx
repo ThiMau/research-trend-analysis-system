@@ -1,7 +1,8 @@
-import { Search, Crown, Bell, User } from "lucide-react";
+import { Search, Crown, User } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./SearchBar.css";
+import NotificationDropdown from "../NotificationDropdown/NotificationDropdown";
 
 export default function SearchBar({ showInput = true }) {
   const [darkMode, setDarkMode] = useState(false);
@@ -51,7 +52,7 @@ export default function SearchBar({ showInput = true }) {
           <span>Premium</span>
         </div>
 
-        <Bell size={18} className="icon-btn" />
+        <NotificationDropdown />
 
         <div className="profile-icon">
 

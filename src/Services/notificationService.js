@@ -1,0 +1,41 @@
+import axiosClient from "../Api/axiosClient";
+
+const notificationService = {
+  // Get all notifications
+  getNotifications: async () => {
+    const response = await axiosClient.get("/notifications");
+    return response.data;
+  },
+
+  // Get unread notifications
+  getUnreadNotifications: async () => {
+    const response = await axiosClient.get("/notifications/unread");
+    return response.data;
+  },
+
+  // Mark a specific notification as read
+  markAsRead: async (notificationId) => {
+    const response = await axiosClient.patch(`/notifications/${notificationId}/read`);
+    return response.data;
+  },
+
+  // Mark all notifications as read
+  markAllAsRead: async () => {
+    const response = await axiosClient.patch("/notifications/read-all");
+    return response.data;
+  },
+
+  // Delete a specific notification
+  deleteNotification: async (notificationId) => {
+    const response = await axiosClient.delete(`/notifications/${notificationId}`);
+    return response.data;
+  },
+
+  // Delete all notifications
+  deleteAllNotifications: async () => {
+    const response = await axiosClient.delete("/notifications");
+    return response.data;
+  }
+};
+
+export default notificationService;
