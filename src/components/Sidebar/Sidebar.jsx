@@ -83,6 +83,16 @@ export default function Sidebar() {
           <span>Report</span>
         </div>
 
+        {(role === "PREMIUM" || role === "ADMIN") && (
+          <div
+            className={`menu-item ${isActive("/premium/compare") ? "active" : ""}`}
+            onClick={() => navigate("/premium/compare")}
+          >
+            <FileText size={18} />
+            <span>Compare File</span>
+          </div>
+        )}
+
         {role === "ADMIN" && (
           <>
             <div className="menu-divider" />

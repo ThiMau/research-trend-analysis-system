@@ -1,44 +1,123 @@
-import { Search, Crown, User } from "lucide-react";
-import { useState } from "react";
+import { Search, Crown, User, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "./SearchBar.css";
 import NotificationDropdown from "../NotificationDropdown/NotificationDropdown";
+import userService from "../../Services/userService";
 
 export default function SearchBar({ showInput = true }) {
   const [darkMode, setDarkMode] = useState(false);
   const [query, setQuery] = useState("");
+  const [history, setHistory] = useState([]);
+  const [showDropdown, setShowDropdown] = useState(false);
 
   const navigate = useNavigate();
+  const searchContainerRef = useRef(null);
 
   const toggleTheme = () => {
     setDarkMode(!darkMode);
     document.body.classList.toggle("dark-mode");
   };
 
-  const performSearch = () => {
-    const trimmed = query.trim();
-    navigate(trimmed ? `/search?keyword=${encodeURIComponent(trimmed)}` : "/search");
+  const fetchHistory = async () => {
+    try {
+      const response = await userService.getSearchHistory();
+      setHistory(response?.result || []);
+    } catch (err) {
+      console.error("Failed to fetch search history", err);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const performSearch = async (searchTerm = query) => {
+    const trimmed = searchTerm.trim();
+    if (trimmed) {
+      try {
+        await userService.saveSearchHistory(trimmed);
+      } catch (err) {
+        console.error("Failed to save search history", err);
+      }
+      navigate(`/search?keyword=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate("/search");
+    }
+    setShowDropdown(false);
+  };
+
+  const handleDeleteHistory = async (e, historyId) => {
+    e.stopPropagation();
+    try {
+      await userService.deleteSearchHistory(historyId);
+      // Refresh history list
+      fetchHistory();
+    } catch (err) {
+      console.error("Failed to delete search history", err);
+    }
+  };
+
+  const handleInputFocus = () => {
+    fetchHistory();
+    setShowDropdown(true);
   };
 
   return (
     <div className="searchbar-container">
 
       {showInput && (
-        <div className="search-input">
-          <button type="button" className="search-icon" onClick={performSearch}>
-            <Search size={18} />
-          </button>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                performSearch();
-              }
-            }}
-            placeholder="Search publications, authors, or research topics..."
-          />
+        <div className="search-wrapper" ref={searchContainerRef}>
+          <div className="search-input">
+            <button type="button" className="search-icon" onClick={() => performSearch()}>
+              <Search size={18} />
+            </button>
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={handleInputFocus}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  performSearch();
+                }
+              }}
+              placeholder="Search publications, authors, or research topics..."
+            />
+          </div>
+
+          {showDropdown && history.length > 0 && (
+            <div className="search-history-dropdown">
+              <div className="dropdown-title">Recent Searches</div>
+              <div className="history-list-container">
+                {history.map((item) => (
+                  <div
+                    key={item.historyId}
+                    className="history-list-item"
+                    onClick={() => {
+                      setQuery(item.keyword);
+                      performSearch(item.keyword);
+                    }}
+                  >
+                    <span className="history-text">{item.keyword}</span>
+                    <button
+                      type="button"
+                      className="history-delete-btn"
+                      onClick={(e) => handleDeleteHistory(e, item.historyId)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import axiosClient from "../../../Api/axiosClient";
 import PublicationCard from "../../../components/PublicationCard/PublicationCard";
+import userService from "../../../Services/userService";
 
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -34,6 +35,12 @@ export default function SearchPage() {
     setLoading(true);
     setError("");
     try {
+      const trimmed = searchTerm.trim();
+      if (trimmed) {
+        userService.saveSearchHistory(trimmed).catch(err => {
+          console.error("Failed to save search history on search page", err);
+        });
+      }
       // Loại bỏ các param rỗng để tránh backend lỗi 500
       const rawParams = {
         fieldId: filters.fieldId,

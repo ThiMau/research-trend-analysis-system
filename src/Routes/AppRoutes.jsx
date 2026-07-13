@@ -30,6 +30,7 @@ import Payment from "../Page/User/Payment/Payment";
 import PaymentSuccess from "../Page/User/Payment/PaymentSuccess";
 import PaymentCancel from "../Page/User/Payment/PaymentCancel";
 import Premium from "../Page/User/Premium/Premium";
+import Compare from "../Page/Premium/CompareFIle/Compare";
 import Subscription from "../Page/User/Subscription/Subscription";
 import PaymentHistory from "../Page/User/PaymentHistory/PaymentHistory";
 
@@ -145,6 +146,17 @@ function AppRoutes() {
             <ProtectedRoute>
               <MainLayout>
                 <Premium />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/premium/compare"
+          element={
+            <ProtectedRoute allowedRoles={["PREMIUM", "ADMIN"]}>
+              <MainLayout>
+                <Compare />
               </MainLayout>
             </ProtectedRoute>
           }
