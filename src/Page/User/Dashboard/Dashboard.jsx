@@ -103,7 +103,7 @@ export default function Dashboard() {
 
 				setSubscription(sub?.result || null);
 				setPublicationTrends(trends?.result || []);
-				
+
 				const suggestedList = suggestedRes?.result?.content || suggestedRes?.result || [];
 				setSuggested(suggestedList);
 				setTotalPapers(suggestedRes?.result?.totalElements || suggestedList.length || 0);
