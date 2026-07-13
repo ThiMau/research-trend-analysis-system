@@ -242,6 +242,7 @@ const userService = {
   },
 
   // ======================
+  // ======================
   // SEARCH HISTORY & SUGGESTIONS
   // ======================
 
@@ -251,22 +252,54 @@ const userService = {
   },
 
   saveSearchHistory: async (keyword) => {
-    const response = await axiosClient.post("/api/member/search-history", null, {
-      params: { keyword }
-    });
+    const response = await axiosClient.post(
+      "/api/member/search-history",
+      null,
+      {
+        params: { keyword },
+      }
+    );
     return response.data;
   },
 
   getSearchSuggestions: async () => {
-    const response = await axiosClient.get("/api/member/search-history/suggestions");
+    const response = await axiosClient.get(
+      "/api/member/search-history/suggestions"
+    );
     return response.data;
   },
 
   deleteSearchHistory: async (historyId) => {
-    const response = await axiosClient.delete(`/api/member/search-history/${historyId}`);
+    const response = await axiosClient.delete(
+      `/api/member/search-history/${historyId}`
+    );
     return response.data;
   },
 
+  // ======================
+  // CITATION GRAPH
+  // ======================
+
+  getCitationGraph: async (paperId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/${paperId}/citation-graph`
+    );
+    return response.data;
+  },
+
+  getPaperPreview: async (openAlexId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/openalex/${openAlexId}/preview`
+    );
+    return response.data;
+  },
+
+  getAuthorPreview: async (authorId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/authors/openalex/${authorId}/preview`
+    );
+    return response.data;
+  },
 };
 
 export default userService;
