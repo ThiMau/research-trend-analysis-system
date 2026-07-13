@@ -241,6 +241,32 @@ const userService = {
     return response.data;
   },
 
+  // ======================
+  // SEARCH HISTORY & SUGGESTIONS
+  // ======================
+
+  getSearchHistory: async () => {
+    const response = await axiosClient.get("/api/member/search-history");
+    return response.data;
+  },
+
+  saveSearchHistory: async (keyword) => {
+    const response = await axiosClient.post("/api/member/search-history", null, {
+      params: { keyword }
+    });
+    return response.data;
+  },
+
+  getSearchSuggestions: async () => {
+    const response = await axiosClient.get("/api/member/search-history/suggestions");
+    return response.data;
+  },
+
+  deleteSearchHistory: async (historyId) => {
+    const response = await axiosClient.delete(`/api/member/search-history/${historyId}`);
+    return response.data;
+  },
+
 };
 
 export default userService;

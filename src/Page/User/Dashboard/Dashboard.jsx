@@ -91,7 +91,7 @@ export default function Dashboard() {
 						}
 						return null;
 					}),
-					userService.getPapers({ page: 0, size: 5 }).catch(err => { console.error("getPapers failed", err); return { result: { content: [] } }; })
+					userService.getSearchSuggestions().catch(err => { console.error("getSearchSuggestions failed", err); return { result: [] }; })
 				]);
 
 				setUser(me?.result || me || null);
