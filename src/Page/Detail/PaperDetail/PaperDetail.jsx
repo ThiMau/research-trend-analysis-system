@@ -26,6 +26,7 @@ const PaperDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [allTopics, setAllTopics] = useState([]);
+  const [activeTab, setActiveTab] = useState("overview");
   
   // Premium States
   const [researchGuide, setResearchGuide] = useState(null);
@@ -287,7 +288,7 @@ const PaperDetail = () => {
 
         <div className="paper-info">Published: {paper.publicationYear}</div>
 
-        <div className="action-buttons" style={{ display: 'flex', alignItems: 'center' }}>
+        <div className="action-buttons" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <button onClick={() => setShowFolder(true)}>
             Save to Folder
           </button>
@@ -300,7 +301,6 @@ const PaperDetail = () => {
           >
             Report Paper
           </button>
-          <button className="primary">View Full Paper</button>
           
           {isPremium && (
             <button
@@ -312,166 +312,299 @@ const PaperDetail = () => {
           )}
         </div>
 
-        <h2>Abstract</h2>
-
-        <p className="abstract">{paper.paperAbstract}</p>
-
-        <div className="metadata">
-          <h3>Keywords</h3>
-          <div className="keyword-list">
-            {paper.keywords?.map((keyword, index) => (
-              <span key={index}>
-                {keyword}
-              </span>
-            ))}
-          </div>
-
-          <h3 className="topic-title">
-            Topics
-          </h3>
-
-          <div className="topic-list">
-            {paper.topics?.map((topicName) => {
-              const topic = allTopics.find(
-                t => t.topicName === topicName
-              );
-
-              return (
-                <span
-                  key={topicName}
-                  className="topic-tag"
-                  onClick={() => {
-                    if (topic) {
-                      navigate(`/topics/${topic.topicId}`);
-                    }
-                  }}
-                >
-                  {topicName}
-                </span>
-              );
-            })}
-          </div>
+        {/* Tab Headers */}
+        <div className="detail-tabs">
+          <button 
+            className={`tab-btn ${activeTab === "overview" ? "active" : ""}`}
+            onClick={() => setActiveTab("overview")}
+          >
+            📄 Overview
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === "context" ? "active" : ""}`}
+            onClick={() => setActiveTab("context")}
+          >
+            💡 Research Context
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === "references" ? "active" : ""}`}
+            onClick={() => setActiveTab("references")}
+          >
+            📚 References ({isPremium ? references.length : "?"})
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === "citedby" ? "active" : ""}`}
+            onClick={() => setActiveTab("citedby")}
+          >
+            📣 Cited By ({isPremium ? citedBy.length : "?"})
+          </button>
         </div>
 
-        {/* AI RESEARCH GUIDE (PREMIUM SECTION) */}
-        {!isPremium ? (
-          <div className="locked-feature-container">
-            <div className="locked-icon-wrapper">👑</div>
-            <h3>AI Research & Reading Guide</h3>
-            <p>Upgrade to PREMIUM to unlock smart timelines, recommended reading orders, research ancestry maps, and expert citations insights!</p>
-            <button className="premium-action-btn-orange" onClick={() => navigate("/premium")}>
-              Unlock Premium Features Now
-            </button>
+        {/* Tab Content: Overview */}
+        {activeTab === "overview" && (
+          <div className="tab-pane-content">
+            <h2>Abstract</h2>
+            <p className="abstract">{paper.paperAbstract}</p>
+
+            <div className="metadata">
+              <h3>Keywords</h3>
+              <div className="keyword-list">
+                {paper.keywords?.map((keyword, index) => (
+                  <span key={index}>
+                    {keyword}
+                  </span>
+                ))}
+              </div>
+
+              <h3 className="topic-title">
+                Topics
+              </h3>
+
+              <div className="topic-list">
+                {paper.topics?.map((topicName) => {
+                  const topic = allTopics.find(
+                    t => t.topicName === topicName
+                  );
+
+                  return (
+                    <span
+                      key={topicName}
+                      className="topic-tag"
+                      onClick={() => {
+                        if (topic) {
+                          navigate(`/topics/${topic.topicId}`);
+                        }
+                      }}
+                    >
+                      {topicName}
+                    </span>
+                  );
+                })}
+              </div>
+
+              {(paper.doi || paper.openAlexId) && (
+                <div style={{ marginTop: '24px' }}>
+                  <button 
+                    className="premium-action-btn-orange"
+                    style={{ width: 'auto', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+                    onClick={() => {
+                      if (paper.doi) {
+                        window.open(`https://doi.org/${paper.doi}`, "_blank");
+                      } else {
+                        const cleanId = paper.openAlexId.replace(/.*\//, "");
+                        window.open(`https://openalex.org/works/${cleanId}`, "_blank");
+                      }
+                    }}
+                  >
+                    🌐 Open Original Paper
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-        ) : (
-          <div className="premium-card-orange">
-            <h3 className="premium-title-orange">
-              <span>👑</span> AI Research & Reading Guide
-            </h3>
-            {guideLoading ? (
-              <div style={{ color: '#64748b' }}>AI is calculating reading guide...</div>
-            ) : researchGuide ? (
-              <div className="guide-content">
-                <p style={{ margin: '8px 0 16px 0', fontSize: '14px', color: '#475569' }}>
-                  <strong>Core Research Area:</strong> {researchGuide.researchArea || "N/A"}
-                </p>
-                
-                {researchGuide.readingPath && researchGuide.readingPath.length > 0 && (
-                  <div style={{ marginTop: '16px' }}>
-                    <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>💡 Recommended Reading Path</h4>
-                    <div className="timeline-path">
-                      {researchGuide.readingPath.map((step) => (
-                        <div key={step.order} className="timeline-step">
-                          <div className="timeline-dot"></div>
-                          <div className="timeline-content">
-                            <span className="timeline-meta">Step {step.order + 1}</span>
-                            <h5 
-                              onClick={() => handleTimelinePaperClick(step.paper)}
-                              style={{ cursor: 'pointer', color: '#183b72', textDecoration: 'underline' }}
-                            >
-                              {step.paper?.title}
-                            </h5>
-                            <p><strong>Goal:</strong> {step.purpose}</p>
-                            <p><strong>Reason:</strong> {step.reason}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+        )}
+
+        {/* Tab Content: Research Context */}
+        {activeTab === "context" && (
+          <div className="tab-pane-content">
+            {!isPremium ? (
+              <div className="locked-feature-container">
+                <div className="locked-icon-wrapper">👑</div>
+                <h3>AI Research & Reading Guide</h3>
+                <p>Upgrade to PREMIUM to unlock smart timelines, recommended reading orders, research ancestry maps, and expert citations insights!</p>
+                <button className="premium-action-btn-orange" onClick={() => navigate("/premium")}>
+                  Unlock Premium Features Now
+                </button>
               </div>
             ) : (
-              <div style={{ color: '#64748b', fontSize: '13px' }}>No research guide available for this paper.</div>
+              <div className="premium-card-orange" style={{ marginTop: 0 }}>
+                <h3 className="premium-title-orange">
+                  <span>👑</span> AI Research & Reading Guide
+                </h3>
+                {guideLoading ? (
+                  <div style={{ color: '#64748b' }}>AI is calculating reading guide...</div>
+                ) : researchGuide ? (
+                  <div className="guide-content">
+                    <p style={{ margin: '8px 0 16px 0', fontSize: '14px', color: '#475569' }}>
+                      <strong>Core Research Area:</strong> {researchGuide.researchArea || "N/A"}
+                    </p>
+
+                    {/* Key References */}
+                    {researchGuide.keyReferences && researchGuide.keyReferences.length > 0 && (
+                      <div style={{ marginTop: '20px', marginBottom: '20px' }}>
+                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>🔑 Key References</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          {researchGuide.keyReferences.map((ref, idx) => (
+                            <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                              <div style={{ flex: 1 }}>
+                                <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
+                                <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                                  Year: {ref.publicationYear} • Citations: {ref.citedByCount}
+                                </p>
+                              </div>
+                              <button 
+                                className="premium-btn-orange-mini"
+                                style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                                onClick={() => handleTimelinePaperClick(ref)}
+                              >
+                                📖 View Details
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Reading Path */}
+                    {researchGuide.readingPath && researchGuide.readingPath.length > 0 && (
+                      <div style={{ marginTop: '20px' }}>
+                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>💡 Recommended Reading Path</h4>
+                        <div className="timeline-path">
+                          {researchGuide.readingPath.map((step) => (
+                            <div key={step.order} className="timeline-step">
+                              <div className="timeline-dot"></div>
+                              <div className="timeline-content">
+                                <span className="timeline-meta">Step {step.order + 1}</span>
+                                <h5 
+                                  onClick={() => handleTimelinePaperClick(step.paper)}
+                                  style={{ cursor: 'pointer', color: '#183b72', textDecoration: 'underline' }}
+                                >
+                                  {step.paper?.title}
+                                </h5>
+                                <p><strong>Goal:</strong> {step.purpose}</p>
+                                <p><strong>Reason:</strong> {step.reason}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Influenced Studies */}
+                    {researchGuide.influencedStudies && researchGuide.influencedStudies.length > 0 && (
+                      <div style={{ marginTop: '24px' }}>
+                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>📈 Influenced Studies</h4>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                          {researchGuide.influencedStudies.map((study, idx) => (
+                            <div key={study.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                              <div style={{ flex: 1 }}>
+                                <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{study.title}</h5>
+                                <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                                  Year: {study.publicationYear} • Citations: {study.citedByCount}
+                                </p>
+                              </div>
+                              <button 
+                                className="premium-btn-orange-mini"
+                                style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                                onClick={() => handleTimelinePaperClick(study)}
+                              >
+                                📖 View Details
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div style={{ color: '#64748b', fontSize: '13px' }}>No research guide available for this paper.</div>
+                )}
+              </div>
             )}
           </div>
         )}
 
-        {/* REFERENCES & CITED BY (PREMIUM SECTION) */}
-        {isPremium && (
-          <div className="premium-lists-container" style={{ marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            {/* References Card */}
-            <div className="premium-card-orange" style={{ marginTop: 0 }}>
-              <h3 className="premium-title-orange">
-                <span>📚</span> Academic References ({references.length})
-              </h3>
-              {listsLoading ? (
-                <div style={{ color: '#64748b' }}>Loading references...</div>
-              ) : references.length === 0 ? (
-                <div style={{ color: '#64748b', fontSize: '13px' }}>No references recorded for this paper.</div>
-              ) : (
-                <div className="references-list-wrapper" style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
-                  {references.map((ref, idx) => (
-                    <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                      <div style={{ flex: 1 }}>
-                        <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
-                        <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
-                          Year: {ref.publicationYear} • Citations: {ref.citedByCount}
-                        </p>
+        {/* Tab Content: References */}
+        {activeTab === "references" && (
+          <div className="tab-pane-content">
+            {!isPremium ? (
+              <div className="locked-feature-container">
+                <div className="locked-icon-wrapper">👑</div>
+                <h3>Academic References</h3>
+                <p>Upgrade to PREMIUM to unlock references list and relationship comparisons!</p>
+                <button className="premium-action-btn-orange" onClick={() => navigate("/premium")}>
+                  Unlock Premium Features Now
+                </button>
+              </div>
+            ) : (
+              <div className="premium-card-orange" style={{ marginTop: 0 }}>
+                <h3 className="premium-title-orange">
+                  <span>📚</span> Academic References ({references.length})
+                </h3>
+                {listsLoading ? (
+                  <div style={{ color: '#64748b' }}>Loading references...</div>
+                ) : references.length === 0 ? (
+                  <div style={{ color: '#64748b', fontSize: '13px' }}>No references recorded for this paper.</div>
+                ) : (
+                  <div className="references-list-wrapper" style={{ maxHeight: '500px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
+                    {references.map((ref, idx) => (
+                      <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                        <div style={{ flex: 1 }}>
+                          <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
+                          <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                            Year: {ref.publicationYear} • Citations: {ref.citedByCount}
+                          </p>
+                        </div>
+                        <button 
+                          className="premium-btn-orange-mini"
+                          style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                          onClick={() => handleCompareRelationship(ref.openAlexId.replace(/.*\//, ""))}
+                        >
+                          🔗 Compare Connection
+                        </button>
                       </div>
-                      <button 
-                        className="premium-btn-orange-mini"
-                        style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
-                        onClick={() => handleCompareRelationship(ref.openAlexId.replace(/.*\//, ""))}
-                      >
-                        🔗 Compare Connection
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
 
-            {/* Cited By Card */}
-            <div className="premium-card-orange" style={{ marginTop: 0 }}>
-              <h3 className="premium-title-orange">
-                <span>📣</span> Cited By ({citedBy.length})
-              </h3>
-              {listsLoading ? (
-                <div style={{ color: '#64748b' }}>Loading citations...</div>
-              ) : citedBy.length === 0 ? (
-                <div style={{ color: '#64748b', fontSize: '13px' }}>No citations recorded for this paper.</div>
-              ) : (
-                <div className="references-list-wrapper" style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
-                  {citedBy.map((cit, idx) => (
-                    <div key={cit.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                      <div style={{ flex: 1 }}>
-                        <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{cit.title}</h5>
-                        <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
-                          Year: {cit.publicationYear} • Citations: {cit.citedByCount}
-                        </p>
+        {/* Tab Content: Cited By */}
+        {activeTab === "citedby" && (
+          <div className="tab-pane-content">
+            {!isPremium ? (
+              <div className="locked-feature-container">
+                <div className="locked-icon-wrapper">👑</div>
+                <h3>Cited By Publications</h3>
+                <p>Upgrade to PREMIUM to unlock citation list and connection analysis!</p>
+                <button className="premium-action-btn-orange" onClick={() => navigate("/premium")}>
+                  Unlock Premium Features Now
+                </button>
+              </div>
+            ) : (
+              <div className="premium-card-orange" style={{ marginTop: 0 }}>
+                <h3 className="premium-title-orange">
+                  <span>📣</span> Cited By ({citedBy.length})
+                </h3>
+                {listsLoading ? (
+                  <div style={{ color: '#64748b' }}>Loading citations...</div>
+                ) : citedBy.length === 0 ? (
+                  <div style={{ color: '#64748b', fontSize: '13px' }}>No citations recorded for this paper.</div>
+                ) : (
+                  <div className="references-list-wrapper" style={{ maxHeight: '500px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
+                    {citedBy.map((cit, idx) => (
+                      <div key={cit.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                        <div style={{ flex: 1 }}>
+                          <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{cit.title}</h5>
+                          <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                            Year: {cit.publicationYear} • Citations: {cit.citedByCount}
+                          </p>
+                        </div>
+                        <button 
+                          className="premium-btn-orange-mini"
+                          style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                          onClick={() => handleCompareRelationship(cit.openAlexId.replace(/.*\//, ""))}
+                        >
+                          🔗 Compare Connection
+                        </button>
                       </div>
-                      <button 
-                        className="premium-btn-orange-mini"
-                        style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
-                        onClick={() => handleCompareRelationship(cit.openAlexId.replace(/.*\//, ""))}
-                      >
-                        🔗 Compare Connection
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>
