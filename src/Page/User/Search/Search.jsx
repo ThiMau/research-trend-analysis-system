@@ -21,6 +21,7 @@ export default function SearchPage() {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [sortBy, setSortBy] = useState("createdAt");
   const [sortDirection, setSortDirection] = useState("desc");
   const [showSortDropdown, setShowSortDropdown] = useState(false);
   const [filters, setFilters] = useState({
@@ -86,7 +87,7 @@ export default function SearchPage() {
         keyword: searchTerm,
         page,
         size,
-        sortBy: "createdAt",
+        sortBy,
         direction: sortDirection,
       };
 
@@ -109,7 +110,7 @@ export default function SearchPage() {
     } finally {
       setLoading(false);
     }
-  }, [keyword, filters, sortDirection]);
+  }, [keyword, filters, sortBy, sortDirection]);
 
 
 
@@ -276,28 +277,76 @@ export default function SearchPage() {
 
         <div className="sort-container" style={{ position: "relative" }}>
           <div className="sort-box" onClick={() => setShowSortDropdown(!showSortDropdown)} style={{ cursor: "pointer" }}>
-            Sort by: <strong>{sortDirection === "asc" ? "Oldest ↑" : "Newest ↓"}</strong>
+            Sort by: <strong>{
+              sortBy === "title" 
+                ? (sortDirection === "asc" ? "Title: A-Z" : "Title: Z-A")
+                : sortBy === "publicationYear"
+                ? (sortDirection === "desc" ? "Newest" : "Oldest")
+                : (sortDirection === "desc" ? "Import: Newest" : "Import: Oldest")
+            }</strong>
             <ChevronDown size={14} />
           </div>
           {showSortDropdown && (
             <div className="sort-dropdown-menu">
               <div 
-                className={`sort-dropdown-item ${sortDirection === "desc" ? "active" : ""}`}
+                className={`sort-dropdown-item ${sortBy === "title" && sortDirection === "asc" ? "active" : ""}`}
                 onClick={() => {
-                  setSortDirection("desc");
-                  setShowSortDropdown(false);
-                }}
-              >
-                Newest ↓
-              </div>
-              <div 
-                className={`sort-dropdown-item ${sortDirection === "asc" ? "active" : ""}`}
-                onClick={() => {
+                  setSortBy("title");
                   setSortDirection("asc");
                   setShowSortDropdown(false);
                 }}
               >
-                Oldest ↑
+                Title: A-Z
+              </div>
+              <div 
+                className={`sort-dropdown-item ${sortBy === "title" && sortDirection === "desc" ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy("title");
+                  setSortDirection("desc");
+                  setShowSortDropdown(false);
+                }}
+              >
+                Title: Z-A
+              </div>
+              <div 
+                className={`sort-dropdown-item ${sortBy === "publicationYear" && sortDirection === "desc" ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy("publicationYear");
+                  setSortDirection("desc");
+                  setShowSortDropdown(false);
+                }}
+              >
+                Newest (Publication Year)
+              </div>
+              <div 
+                className={`sort-dropdown-item ${sortBy === "publicationYear" && sortDirection === "asc" ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy("publicationYear");
+                  setSortDirection("asc");
+                  setShowSortDropdown(false);
+                }}
+              >
+                Oldest (Publication Year)
+              </div>
+              <div 
+                className={`sort-dropdown-item ${sortBy === "createdAt" && sortDirection === "desc" ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy("createdAt");
+                  setSortDirection("desc");
+                  setShowSortDropdown(false);
+                }}
+              >
+                Import Date: Newest
+              </div>
+              <div 
+                className={`sort-dropdown-item ${sortBy === "createdAt" && sortDirection === "asc" ? "active" : ""}`}
+                onClick={() => {
+                  setSortBy("createdAt");
+                  setSortDirection("asc");
+                  setShowSortDropdown(false);
+                }}
+              >
+                Import Date: Oldest
               </div>
             </div>
           )}
