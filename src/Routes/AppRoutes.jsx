@@ -23,6 +23,7 @@ import UserManagement from "../Page/Admin/UserManagement/UserManagement";
 import ReportManagement from "../Page/Admin/ReportManagement/ReportManagement";
 import PremiumPackageManagement from "../Page/Admin/PremiumPackageManagement/PremiumPackageManagement";
 import SyncManagement from "../Page/Admin/SyncManagement/SyncManagement";
+import PaperController from "../Page/Admin/PaperController/PaperController";
 
 import Sidebar from "../components/Sidebar/Sidebar";
 import SearchBar from "../components/SearchBar/SearchBar";
@@ -51,11 +52,11 @@ function MainLayout({ children, showSearchInput = true }) {
         <div
           style={{
             width: "100%",
-            maxWidth: "80vw",
             minWidth: 0,
             display: "flex",
             flexDirection: "column",
             boxSizing: "border-box",
+            padding: "0 24px",
           }}
         >
           <SearchBar showInput={showSearchInput} />
@@ -335,6 +336,17 @@ function AppRoutes() {
             <ProtectedRoute allowedRoles={["ADMIN"]}>
               <MainLayout>
                 <SyncManagement />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/papers"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <PaperController />
               </MainLayout>
             </ProtectedRoute>
           }

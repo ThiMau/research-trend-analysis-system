@@ -82,6 +82,16 @@ const paymentService = {
       throw error;
     }
   },
+
+  async getInvoiceById(invoiceId) {
+    try {
+      const response = await axiosClient.get(`/api/member/invoices/${invoiceId}`);
+      return response.data;
+    } catch (error) {
+      console.error("Get Invoice By ID Error:", error);
+      throw error;
+    }
+  },
 };
 
 export default paymentService;

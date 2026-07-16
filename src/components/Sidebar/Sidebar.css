@@ -46,6 +46,53 @@
   color: #555;
 }
 
+.role-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  display: inline-block;
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+}
+
+.role-badge.user {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.role-badge.admin {
+  background: #fee2e2;
+  color: #ef4444;
+}
+
+.role-badge.premium {
+  background: linear-gradient(135deg, #ff8c00, #ff4500);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(255, 69, 0, 0.5);
+  border: 1px solid rgba(255, 140, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+  animation: premium-badge-glow 2.5s infinite ease-in-out;
+}
+
+@keyframes premium-badge-glow {
+  0% {
+    box-shadow: 0 0 8px rgba(255, 69, 0, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(255, 69, 0, 0.8), 0 0 4px rgba(255, 140, 0, 0.4);
+    transform: scale(1.03);
+  }
+  100% {
+    box-shadow: 0 0 8px rgba(255, 69, 0, 0.4);
+    transform: scale(1);
+  }
+}
+
 /* Menu */
 
 .menu {

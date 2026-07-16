@@ -20,9 +20,13 @@ function ProtectedRoute({ children, allowedRoles }) {
   }
 
   const role = localStorage.getItem("role");
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    // If not authorized, redirect to dashboard
-    return <Navigate to="/dashboard" replace />;
+  const isPremium = localStorage.getItem("premium") === "true";
+  if (allowedRoles) {
+    const hasRole = allowedRoles.includes(role) || (allowedRoles.includes("PREMIUM") && isPremium);
+    if (!hasRole) {
+      // If not authorized, redirect to dashboard
+      return <Navigate to="/dashboard" replace />;
+    }
   }
 
   return children;

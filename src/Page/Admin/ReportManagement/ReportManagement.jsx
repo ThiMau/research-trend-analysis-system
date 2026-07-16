@@ -25,6 +25,11 @@ export default function ReportManagement() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [selectedReport, setSelectedReport] = useState(null);
+  const [adminResponseText, setAdminResponseText] = useState("");
+  const [status, setStatus] = useState("RESOLVED");
+  const [submitting, setSubmitting] = useState(false);
+
   const fetchReports = async () => {
     try {
       setLoading(true);
@@ -38,6 +43,37 @@ export default function ReportManagement() {
       setReports([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenRespond = (report) => {
+    setSelectedReport(report);
+    setAdminResponseText(report.adminResponse || report.feedback || "");
+    setStatus(report.status || "RESOLVED");
+  };
+
+  const handleCloseRespond = () => {
+    setSelectedReport(null);
+    setAdminResponseText("");
+    setStatus("RESOLVED");
+  };
+
+  const handleSubmitRespond = async () => {
+    if (!selectedReport) return;
+    try {
+      setSubmitting(true);
+      const reportId = selectedReport.reportId || selectedReport.id;
+      await adminService.respondToReport(reportId, {
+        adminResponse: adminResponseText,
+        status: status
+      });
+      await fetchReports();
+      handleCloseRespond();
+    } catch (err) {
+      console.error("Failed to submit response", err);
+      alert("Failed to submit response: " + (err.response?.data?.message || err.message));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -96,6 +132,7 @@ export default function ReportManagement() {
                   <th>Reason</th>
                   <th>Status</th>
                   <th>Submitted At</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -109,6 +146,14 @@ export default function ReportManagement() {
                       <span className={`status ${getStatusClass(report.status)}`}>{getStatusLabel(report.status)}</span>
                     </td>
                     <td>{report.createdAt ? new Date(report.createdAt).toLocaleString() : "-"}</td>
+                    <td>
+                      <button
+                        className="action-respond-btn"
+                        onClick={() => handleOpenRespond(report)}
+                      >
+                        Respond
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -116,6 +161,45 @@ export default function ReportManagement() {
           </div>
         )}
       </div>
+
+      {selectedReport && (
+        <div className="report-modal-overlay">
+          <div className="report-modal-card">
+            <h2>Respond to Report #{selectedReport.reportId || selectedReport.id}</h2>
+            <div className="report-detail-row">
+              <strong>Reporter:</strong> {selectedReport.reporterName || selectedReport.user?.fullName || "Unknown"}
+            </div>
+            <div className="report-detail-row">
+              <strong>Reason:</strong> {selectedReport.reason || selectedReport.description || "-"}
+            </div>
+            
+            <div className="modal-input-group">
+              <label>Response text</label>
+              <textarea
+                value={adminResponseText}
+                onChange={(e) => setAdminResponseText(e.target.value)}
+                placeholder="Enter response to the user..."
+                rows={4}
+              />
+            </div>
+            
+            <div className="modal-input-group">
+              <label>Status</label>
+              <select value={status} onChange={(e) => setStatus(e.target.value)}>
+                <option value="PENDING">Pending</option>
+                <option value="RESOLVED">Resolved</option>
+              </select>
+            </div>
+            
+            <div className="modal-actions">
+              <button className="btn-cancel" onClick={handleCloseRespond} disabled={submitting}>Cancel</button>
+              <button className="btn-submit" onClick={handleSubmitRespond} disabled={submitting || !adminResponseText.trim()}>
+                {submitting ? "Submitting..." : "Submit Response"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

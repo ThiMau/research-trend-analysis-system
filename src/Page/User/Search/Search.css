@@ -20,6 +20,7 @@
   background: white;
   border: 1px solid #d7dce5;
   border-radius: 8px;
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
@@ -341,4 +342,101 @@
   background: #eff6ff;
   color: #2563eb;
   font-weight: 500;
+}
+
+.search-wrapper-page {
+  position: relative;
+  flex: 1;
+  height: 52px; /* Đồng bộ chiều cao với nút Search */
+  display: flex;
+  flex-direction: column;
+}
+
+.search-history-dropdown-page {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+  padding: 8px 0;
+}
+
+.dropdown-title-page {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 4px 14px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.history-list-container-page {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.history-list-item-page {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 8px 24px 8px 14px !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  color: #334155 !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+}
+
+.history-list-item-page:hover {
+  background-color: #0f2f66 !important; /* Nền xanh đậm */
+  color: white !important; /* Chữ trắng */
+}
+
+.history-text-page {
+  flex: 1 !important;
+  min-width: 0 !important; /* Cho phép co rút đúng và text-overflow ellipsis hoạt động trong flexbox */
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  margin-right: 12px !important;
+  text-align: left !important;
+  display: inline-block !important;
+}
+
+.history-delete-btn-page {
+  background: none !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+  border-radius: 4px !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important; /* Ngăn nút delete X bị co về 0 khi chữ dài */
+  width: 28px !important;
+  height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+.history-list-item-page:hover .history-delete-btn-page {
+  color: rgba(255, 255, 255, 0.8) !important; /* Chuyển icon X sang màu trắng trên nền xanh đậm */
+}
+
+.history-list-item-page:hover .history-delete-btn-page:hover {
+  color: #ef4444 !important;
+  background-color: rgba(255, 255, 255, 0.2) !important; /* Đổi nền khi hover riêng nút X */
+}
+
+.history-delete-btn-page:hover {
+  color: #ef4444 !important;
+  background-color: #fee2e2 !important;
 }

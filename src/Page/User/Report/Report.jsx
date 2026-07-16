@@ -42,6 +42,7 @@ const normalizeHistoryItem = (report, index) => {
     reportType: report.reportType || report.reason || "Other",
     description: report.description || report.reason || "",
     status,
+    adminResponse: report.adminResponse || report.feedback || "",
     date: rawDate
       ? new Date(rawDate).toLocaleDateString(undefined, { month: "short", day: "2-digit", year: "numeric" })
       : new Date().toLocaleDateString(undefined, { month: "short", day: "2-digit", year: "numeric" }),
@@ -230,6 +231,7 @@ export default function ReportPage() {
                   <th>REPORT TYPE</th>
                   <th>STATUS</th>
                   <th>DATE</th>
+                  <th>ADMIN RESPONSE</th>
                 </tr>
               </thead>
               <tbody>
@@ -239,6 +241,15 @@ export default function ReportPage() {
                     <td>{h.reportType}</td>
                     <td><span className={`status ${h.status === "resolved" ? "resolved" : "pending"}`}>{h.status}</span></td>
                     <td>{h.date}</td>
+                    <td>
+                      {h.adminResponse ? (
+                        <span className="admin-response-highlight" style={{ color: '#1a73e8', fontWeight: '500' }}>
+                          {h.adminResponse}
+                        </span>
+                      ) : (
+                        <span style={{ color: '#94a3b8', fontStyle: 'italic' }}>Pending Response</span>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

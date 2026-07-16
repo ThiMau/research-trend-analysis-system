@@ -106,3 +106,17 @@
         width: 100%;
     }
 }
+
+.clickable-row {
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.clickable-row:hover {
+    background: #f1f5f9;
+}
+
+.clickable-row:hover .progress-fill {
+    background: #1f6feb;
+}

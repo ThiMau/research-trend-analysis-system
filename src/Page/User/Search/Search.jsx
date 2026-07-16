@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import Filter from "../../../components/Filter/Filter";
 import "./Search.css";
 import {
   Search,
   ChevronDown,
+  X,
 } from "lucide-react";
 import axiosClient from "../../../Api/axiosClient";
 import PublicationCard from "../../../components/PublicationCard/PublicationCard";
@@ -29,6 +30,39 @@ export default function SearchPage() {
     keyword: "",
     journal: "",
   });
+
+  const [history, setHistory] = useState([]);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const searchContainerRef = useRef(null);
+
+  const fetchHistory = async () => {
+    try {
+      const response = await userService.getSearchHistory();
+      setHistory(response?.result || []);
+    } catch (err) {
+      console.error("Failed to fetch search history", err);
+    }
+  };
+
+  const handleDeleteHistory = async (e, historyId) => {
+    e.stopPropagation();
+    try {
+      await userService.deleteSearchHistory(historyId);
+      fetchHistory();
+    } catch (err) {
+      console.error("Failed to delete search history", err);
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSearch = useCallback(async (page = 0, size = 10, searchTermParam) => {
     const searchTerm = searchTermParam !== undefined ? searchTermParam : keyword;
@@ -171,20 +205,60 @@ export default function SearchPage() {
   return (
     <div className="search-page">
       <div className="search-top">
-        <div className="search-box">
-          <Search size={18} />
-          <input
-            type="text"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Search publications by title, DOI, or keywords..."
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSearch();
-            }}
-          />
+        <div className="search-wrapper-page" ref={searchContainerRef}>
+          <div className="search-box">
+            <Search size={18} />
+            <input
+              type="text"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onFocus={() => {
+                fetchHistory();
+                setShowDropdown(true);
+              }}
+              placeholder="Search publications by title, DOI, or keywords..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleSearch();
+                  setShowDropdown(false);
+                }
+              }}
+            />
+          </div>
+
+          {showDropdown && history.length > 0 && (
+            <div className="search-history-dropdown-page">
+              <div className="dropdown-title-page">Recent Searches</div>
+              <div className="history-list-container-page">
+                {history.map((item) => (
+                  <div
+                    key={item.historyId}
+                    className="history-list-item-page"
+                    onClick={() => {
+                      setKeyword(item.keyword);
+                      handleSearch(0, 10, item.keyword);
+                      setShowDropdown(false);
+                    }}
+                  >
+                    <span className="history-text-page">{item.keyword}</span>
+                    <button
+                      type="button"
+                      className="history-delete-btn-page"
+                      onClick={(e) => handleDeleteHistory(e, item.historyId)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
-        <button className="search-btn" onClick={() => handleSearch()}>
+        <button className="search-btn" onClick={() => {
+          handleSearch();
+          setShowDropdown(false);
+        }}>
           Search
         </button>
       </div>

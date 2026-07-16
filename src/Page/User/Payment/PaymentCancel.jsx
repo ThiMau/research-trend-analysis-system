@@ -1,9 +1,27 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { XCircle } from "lucide-react";
+import paymentService from "../../../Services/paymentService";
 import "./Payment.css";
 
 export default function PaymentCancel() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const invoiceId = params.get("invoiceId");
+
+    if (invoiceId) {
+      paymentService.cancelInvoice(invoiceId)
+        .then(() => {
+          console.log("Automatically cancelled pending invoice:", invoiceId);
+        })
+        .catch((err) => {
+          console.error("Failed to automatically cancel invoice:", err);
+        });
+    }
+  }, [location.search]);
 
   return (
     <div className="payment-page cancel-page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', textAlign: 'center', padding: '20px' }}>

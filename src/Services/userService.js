@@ -45,6 +45,29 @@ const userService = {
     return response.data;
   },
 
+  createPaper: async (data) => {
+    const response = await axiosClient.post(
+      "/api/member/papers",
+      data
+    );
+    return response.data;
+  },
+
+  updatePaper: async (paperId, data) => {
+    const response = await axiosClient.put(
+      `/api/member/papers/${paperId}`,
+      data
+    );
+    return response.data;
+  },
+
+  deletePaper: async (paperId) => {
+    const response = await axiosClient.delete(
+      `/api/member/papers/${paperId}`
+    );
+    return response.data;
+  },
+
   // ======================
   // AUTHORS
   // ======================
@@ -63,6 +86,22 @@ const userService = {
   getJournalById: async (journalId) => {
     const response = await axiosClient.get(
       `/api/member/journals/${journalId}`
+    );
+    return response.data;
+  },
+
+  getJournals: async (params = {}) => {
+    const response = await axiosClient.get(
+      "/api/member/journals",
+      { params }
+    );
+    return response.data;
+  },
+
+  getFields: async (params = {}) => {
+    const response = await axiosClient.get(
+      "/api/member/fields",
+      { params }
     );
     return response.data;
   },
@@ -346,6 +385,59 @@ const userService = {
     const response = await axiosClient.get(
       `/api/member/papers/authors/openalex/${authorId}/preview`
     );
+    return response.data;
+  },
+
+  getResearchGuide: async (paperId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/${paperId}/research-guide`
+    );
+    return response.data;
+  },
+
+  getRelationship: async (paperId, referenceOpenAlexId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/${paperId}/relationship/${referenceOpenAlexId}`
+    );
+    return response.data;
+  },
+
+  getReferences: async (paperId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/${paperId}/references`
+    );
+    return response.data;
+  },
+
+  getCitedBy: async (paperId) => {
+    const response = await axiosClient.get(
+      `/api/member/papers/${paperId}/cited-by`
+    );
+    return response.data;
+  },
+
+  getSystemStats: async () => {
+    const response = await axiosClient.get("/api/member/dashboard/system-stats");
+    return response.data;
+  },
+
+  getTrendingTopics: async () => {
+    const response = await axiosClient.get("/api/member/topics/trending");
+    return response.data;
+  },
+
+  getPersonalStats: async () => {
+    const response = await axiosClient.get("/api/member/dashboard/personal-stats");
+    return response.data;
+  },
+
+  getTopicTrends: async () => {
+    const response = await axiosClient.get("/api/member/dashboard/topic-trends");
+    return response.data;
+  },
+
+  getPersonalizedDashboard: async () => {
+    const response = await axiosClient.get("/api/member/dashboard/personalized");
     return response.data;
   },
 };

@@ -2,6 +2,7 @@
   height: 70px;
   padding: 0 24px;
   width: 100%;
+  box-sizing: border-box; /* Ngăn chiều ngang vượt quá lề phải do padding */
 
   display: flex;
   align-items: center;
@@ -11,20 +12,26 @@
 }
 
 .search-input {
-  flex: 1;
-  min-width: 0;
-  height: 42px;
-  max-width: none;
+  width: 100%;
+  height: 46px; /* Tăng độ cao */
+  box-sizing: border-box; /* Khớp chiều ngang với wrapper */
 
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px; /* Tăng khoảng cách kính lúp */
 
   border: 1px solid #dbe2ea;
   border-radius: 6px;
 
   padding: 0 14px;
   background: #f7f9fc;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  background: white;
 }
 
 .search-input input {
@@ -32,6 +39,8 @@
   outline: none;
   width: 100%;
   background: transparent;
+  font-size: 14px;
+  color: #1e293b;
 }
 
 .searchbar-actions {
@@ -54,9 +63,32 @@
 .icon-btn {
   cursor: pointer;
 }
-.profile-icon
- {
+.profile-icon {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-icon .icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #64748b;
+  transition: all 0.2s ease;
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1.5px solid transparent;
+}
+
+.profile-icon .icon-btn:hover {
+  background-color: #f1f5f9;
+  color: #2563eb;
+  border-color: #2563eb;
 }
 
 .setting-menu {
@@ -89,18 +121,69 @@
 .setting-menu button:hover {
   background: #f5f7fc;
 }
-.premium-offer{
-    cursor:pointer;
-    color:#d97706;
-    transition:.2s;
+.premium-offer {
+  cursor: pointer;
+  color: #d97706;
+  border: 1px solid #f59e0b;
+  border-radius: 20px;
+  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  background-color: transparent;
 }
 
-.premium-offer:hover{
-    color:#b45309;
+.premium-offer:hover {
+  background-color: #f59e0b;
+  color: white !important;
+  border-color: #f59e0b;
 }
 
-.premium-offer svg{
-    color:#f59e0b;
+.premium-offer svg {
+  color: #f59e0b;
+  transition: color 0.2s ease;
+}
+
+.premium-offer:hover svg {
+  color: white !important;
+}
+
+.premium-offer.active-premium {
+  background-color: #fffbeb !important;
+  color: #ea580c !important;
+  border: 1.5px solid #ea580c !important;
+  box-shadow: 0 0 10px rgba(234, 88, 12, 0.2);
+  animation: glow 2s infinite alternate;
+}
+
+.premium-offer.active-premium:hover {
+  background-color: #ea580c !important;
+  color: white !important;
+  border-color: #ea580c !important;
+}
+
+.premium-glow-icon {
+  color: #ea580c !important;
+  filter: drop-shadow(0 0 2px rgba(234, 88, 12, 0.4));
+}
+
+.premium-offer.active-premium:hover .premium-glow-icon {
+  color: white !important;
+}
+
+.premium-glow-text {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 4px rgba(234, 88, 12, 0.2), 0 0 1px rgba(234, 88, 12, 0.1);
+  }
+  to {
+    box-shadow: 0 0 12px rgba(234, 88, 12, 0.4), 0 0 4px rgba(234, 88, 12, 0.2);
+  }
 }
 
 .search-icon {
@@ -127,7 +210,9 @@
 
 .search-wrapper {
   position: relative;
-  flex: 1;
+  max-width: 500px; /* Tăng chiều rộng lên 500px */
+  width: 100%;
+  margin-right: auto;
   display: flex;
   flex-direction: column;
 }
@@ -137,6 +222,7 @@
   top: calc(100% + 4px);
   left: 0;
   width: 100%;
+  box-sizing: border-box;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
@@ -161,42 +247,61 @@
 }
 
 .history-list-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 14px;
-  cursor: pointer;
-  font-size: 14px;
-  color: #334155;
-  transition: background-color 0.15s ease;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 8px 24px 8px 14px !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  color: #334155 !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
 }
 
 .history-list-item:hover {
-  background-color: #f8fafc;
+  background-color: #0f2f66 !important; /* Nền xanh đậm */
+  color: white !important; /* Chữ trắng */
 }
 
 .history-text {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-right: 12px;
+  flex: 1 !important;
+  min-width: 0 !important; /* Cho phép co rút đúng và text-overflow ellipsis hoạt động trong flexbox */
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  margin-right: 12px !important;
+  text-align: left !important;
+  display: inline-block !important;
 }
 
 .history-delete-btn {
-  background: none;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 4px;
-  transition: all 0.15s ease;
+  background: none !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 6px !important;
+  border-radius: 4px !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important; /* Ngăn nút delete X bị co về 0 khi chữ dài */
+  width: 28px !important;
+  height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+.history-list-item:hover .history-delete-btn {
+  color: rgba(255, 255, 255, 0.8) !important; /* Icon X chuyển trắng trên nền xanh đậm */
+}
+
+.history-list-item:hover .history-delete-btn:hover {
+  color: #ef4444 !important;
+  background-color: rgba(255, 255, 255, 0.2) !important; /* Đổi nền khi hover riêng nút X */
 }
 
 .history-delete-btn:hover {
-  color: #ef4444;
-  background-color: #fee2e2;
+  color: #ef4444 !important;
+  background-color: #fee2e2 !important;
 }

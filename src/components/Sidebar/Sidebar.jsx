@@ -11,6 +11,7 @@ import {
   Users,
   Package,
   Database,
+  BookOpen,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import authService from "../../Services/authService";
@@ -19,7 +20,8 @@ export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
-  const role = localStorage.getItem("role") || "USER";
+  const isPremium = localStorage.getItem("premium") === "true";
+  const role = isPremium ? "PREMIUM" : (localStorage.getItem("role") || "USER");
 
   const handleLogout = () => {
     authService.logout();
@@ -38,7 +40,7 @@ export default function Sidebar() {
 
         <div>
           <h2>TrendTrack</h2>
-          <span>{role}</span>
+          <span className={`role-badge ${role.toLowerCase()}`}>{role}</span>
         </div>
       </div>
 
@@ -102,6 +104,13 @@ export default function Sidebar() {
             >
               <Users size={18} />
               <span>User Management</span>
+            </div>
+            <div
+              className={`menu-item ${isActive("/admin/papers") ? "active" : ""}`}
+              onClick={() => navigate("/admin/papers")}
+            >
+              <BookOpen size={18} />
+              <span>Paper Management</span>
             </div>
             <div
               className={`menu-item ${isActive("/admin/premiums") ? "active" : ""}`}

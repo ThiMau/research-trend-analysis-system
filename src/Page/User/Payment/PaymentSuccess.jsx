@@ -34,17 +34,22 @@ export default function PaymentSuccess() {
           setVerifying(true);
         }
 
-        await paymentService.confirmPayment(orderCode ?? invoiceId);
+        try {
+          await paymentService.confirmPayment(orderCode ?? invoiceId);
+        } catch (confirmErr) {
+          console.warn("Simulated payment confirmation failed, proceeding to check subscription directly:", confirmErr);
+        }
 
         let verified = false;
+        const totalRetries = 12;
 
-        for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
+        for (let attempt = 1; attempt <= totalRetries; attempt += 1) {
           try {
             const subscriptionResponse = await premiumService.getCurrentSubscription();
             const paymentHistoryResponse = await paymentService.getPaymentHistory();
 
             const hasActiveSubscription =
-              subscriptionResponse?.code === 1000 || subscriptionResponse?.code === 0;
+              subscriptionResponse?.code === 1000 || subscriptionResponse?.code === 0 || subscriptionResponse?.premium;
             const hasSuccessfulPayment = Array.isArray(paymentHistoryResponse?.result)
               ? paymentHistoryResponse.result.some((item) => {
                   const status = String(item?.transactionStatus || item?.status || "").toUpperCase();
@@ -64,7 +69,7 @@ export default function PaymentSuccess() {
             return;
           }
 
-          if (attempt < MAX_RETRIES) {
+          if (attempt < totalRetries) {
             await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
           }
         }
@@ -76,7 +81,7 @@ export default function PaymentSuccess() {
         if (verified) {
           setVerifying(false);
         } else {
-          setError("Payment was confirmed, but the latest subscription/payment data is still not available yet. Please wait a moment and try again.");
+          setError("Payment was processed, but the latest subscription/payment data is still not available yet. Please wait a moment and try again.");
           setVerifying(false);
         }
       } catch (err) {

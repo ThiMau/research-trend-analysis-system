@@ -111,6 +111,15 @@ const adminService = {
     return response.data;
   },
 
+  respondToReport: async (reportId, data) => {
+    const response = await axiosClient.patch(`/reports/admin/${reportId}`, data);
+    return response.data;
+  },
+
+  triggerSyncAll: async (sourceId) => {
+    const response = await axiosClient.post(`/api/admin/sync/trigger-all/${sourceId}`);
+    return response.data;
+  },
 };
 
 export default adminService;

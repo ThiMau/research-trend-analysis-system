@@ -29,9 +29,28 @@ export default function SyncManagement() {
   const [sourceId, setSourceId] = useState("1");
   const [query, setQuery] = useState("");
   const [triggering, setTriggering] = useState(false);
+  const [triggeringAll, setTriggeringAll] = useState(false);
 
   // Notification state
   const [notification, setNotification] = useState(null);
+
+  const handleTriggerSyncAll = async () => {
+    try {
+      setTriggeringAll(true);
+      const response = await adminService.triggerSyncAll(Number(sourceId));
+      if (response.code === 1000 || response.code === 0) {
+        showNotification(response.message || "All-data sync job triggered successfully!", "success");
+        fetchLogs(0); // Refresh logs
+      } else {
+        showNotification(response.message || "Failed to trigger sync-all job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification(err.response?.data?.message || "Error triggering all-data synchronization.", "error");
+    } finally {
+      setTriggeringAll(false);
+    }
+  };
 
   const showNotification = (message, type = "success") => {
     setNotification({ message, type });
@@ -180,19 +199,41 @@ export default function SyncManagement() {
               </p>
             </div>
 
-            <button type="submit" className="submit-trigger-btn" disabled={triggering}>
-              {triggering ? (
-                <>
-                  <RefreshCw size={16} className="spinning" />
-                  <span>Triggering Job...</span>
-                </>
-              ) : (
-                <>
-                  <Play size={16} />
-                  <span>Start Synchronization</span>
-                </>
-              )}
-            </button>
+            <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
+              <button type="submit" className="submit-trigger-btn" style={{ flex: 1 }} disabled={triggering || triggeringAll}>
+                {triggering ? (
+                  <>
+                    <RefreshCw size={16} className="spinning" />
+                    <span>Triggering...</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={16} />
+                    <span>Sync (Query)</span>
+                  </>
+                )}
+              </button>
+              
+              <button 
+                type="button" 
+                className="submit-trigger-btn sync-all-btn" 
+                style={{ flex: 1, backgroundColor: '#10b981' }} 
+                onClick={handleTriggerSyncAll}
+                disabled={triggering || triggeringAll}
+              >
+                {triggeringAll ? (
+                  <>
+                    <RefreshCw size={16} className="spinning" />
+                    <span>Triggering All...</span>
+                  </>
+                ) : (
+                  <>
+                    <Database size={16} />
+                    <span>Sync All Data</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
 

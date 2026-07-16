@@ -123,13 +123,23 @@ export default function SearchBar({ showInput = true }) {
 
       <div className="searchbar-actions">
 
-        <div
-          className="offer premium-offer"
-          onClick={() => navigate("/premium")}
-        >
-          <Crown size={16} />
-          <span>Premium</span>
-        </div>
+        {localStorage.getItem("premium") === "true" ? (
+          <div
+            className="offer premium-offer active-premium"
+            onClick={() => navigate("/premium")}
+          >
+            <Crown size={16} className="premium-glow-icon" />
+            <span className="premium-glow-text">PREMIUM MEMBER</span>
+          </div>
+        ) : (
+          <div
+            className="offer premium-offer"
+            onClick={() => navigate("/premium")}
+          >
+            <Crown size={16} />
+            <span>Premium</span>
+          </div>
+        )}
 
         <NotificationDropdown />
 
