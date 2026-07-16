@@ -9,6 +9,16 @@ import CitationGraph from "../../../components/CitationGraph/CitationGraph";
 const PaperDetail = () => {
   const { paperId } = useParams();
 
+  const formatPercent = (val) => {
+    if (val === undefined || val === null || isNaN(val)) return "0%";
+    // If the backend returns a decimal (e.g., 0.85), convert to percentage
+    // If it's already a full percentage (e.g., 85.0), just keep it as is
+    if (val > 0 && val <= 1.0) {
+      return `${Math.round(val * 100)}%`;
+    }
+    return `${Math.round(val)}%`;
+  };
+
   const [paper, setPaper] = useState(null);
   const [showFolder, setShowFolder] = useState(false);
   const [showCitationGraph, setShowCitationGraph] = useState(false);
@@ -20,13 +30,19 @@ const PaperDetail = () => {
   // Premium States
   const [researchGuide, setResearchGuide] = useState(null);
   const [guideLoading, setGuideLoading] = useState(false);
+  const [references, setReferences] = useState([]);
+  const [citedBy, setCitedBy] = useState([]);
+  const [listsLoading, setListsLoading] = useState(false);
   
   // Modals for Premium Previews
   const [showAuthorModal, setShowAuthorModal] = useState(false);
   const [showPaperModal, setShowPaperModal] = useState(false);
+  const [showRelationshipModal, setShowRelationshipModal] = useState(false);
   const [previewAuthor, setPreviewAuthor] = useState(null); // author preview object
   const [previewPaper, setPreviewPaper] = useState(null);   // paper/journal preview object
+  const [relationshipData, setRelationshipData] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [relationLoading, setRelationLoading] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,6 +61,7 @@ const PaperDetail = () => {
   useEffect(() => {
     if (isPremium && paperId) {
       fetchResearchGuide();
+      fetchReferencesAndCitedBy();
     }
   }, [paperId, isPremium]);
 
@@ -99,6 +116,40 @@ const PaperDetail = () => {
       console.error("Failed to load premium research guide", err);
     } finally {
       setGuideLoading(false);
+    }
+  };
+
+  const fetchReferencesAndCitedBy = async () => {
+    try {
+      setListsLoading(true);
+      const [refRes, citedRes] = await Promise.all([
+        userService.getReferences(paperId).catch(err => { console.error(err); return { result: [] }; }),
+        userService.getCitedBy(paperId).catch(err => { console.error(err); return { result: [] }; })
+      ]);
+      setReferences(refRes?.result || refRes || []);
+      setCitedBy(citedRes?.result || citedRes || []);
+    } catch (err) {
+      console.error("Failed to load references/citedBy lists", err);
+    } finally {
+      setListsLoading(false);
+    }
+  };
+
+  const handleCompareRelationship = async (referenceOpenAlexId) => {
+    setShowRelationshipModal(true);
+    setRelationLoading(true);
+    setRelationshipData(null);
+    try {
+      const res = await userService.getRelationship(paperId, referenceOpenAlexId);
+      setRelationshipData(res?.result || res);
+    } catch (err) {
+      console.error("Failed to fetch paper relationship details", err);
+      setRelationshipData({
+        error: true,
+        message: "Failed to calculate academic relationship."
+      });
+    } finally {
+      setRelationLoading(false);
     }
   };
 
@@ -354,6 +405,75 @@ const PaperDetail = () => {
             )}
           </div>
         )}
+
+        {/* REFERENCES & CITED BY (PREMIUM SECTION) */}
+        {isPremium && (
+          <div className="premium-lists-container" style={{ marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            {/* References Card */}
+            <div className="premium-card-orange" style={{ marginTop: 0 }}>
+              <h3 className="premium-title-orange">
+                <span>📚</span> Academic References ({references.length})
+              </h3>
+              {listsLoading ? (
+                <div style={{ color: '#64748b' }}>Loading references...</div>
+              ) : references.length === 0 ? (
+                <div style={{ color: '#64748b', fontSize: '13px' }}>No references recorded for this paper.</div>
+              ) : (
+                <div className="references-list-wrapper" style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
+                  {references.map((ref, idx) => (
+                    <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                      <div style={{ flex: 1 }}>
+                        <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
+                        <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                          Year: {ref.publicationYear} • Citations: {ref.citedByCount}
+                        </p>
+                      </div>
+                      <button 
+                        className="premium-btn-orange-mini"
+                        style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                        onClick={() => handleCompareRelationship(ref.openAlexId.replace(/.*\//, ""))}
+                      >
+                        🔗 Compare Connection
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Cited By Card */}
+            <div className="premium-card-orange" style={{ marginTop: 0 }}>
+              <h3 className="premium-title-orange">
+                <span>📣</span> Cited By ({citedBy.length})
+              </h3>
+              {listsLoading ? (
+                <div style={{ color: '#64748b' }}>Loading citations...</div>
+              ) : citedBy.length === 0 ? (
+                <div style={{ color: '#64748b', fontSize: '13px' }}>No citations recorded for this paper.</div>
+              ) : (
+                <div className="references-list-wrapper" style={{ maxHeight: '300px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
+                  {citedBy.map((cit, idx) => (
+                    <div key={cit.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
+                      <div style={{ flex: 1 }}>
+                        <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{cit.title}</h5>
+                        <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                          Year: {cit.publicationYear} • Citations: {cit.citedByCount}
+                        </p>
+                      </div>
+                      <button 
+                        className="premium-btn-orange-mini"
+                        style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
+                        onClick={() => handleCompareRelationship(cit.openAlexId.replace(/.*\//, ""))}
+                      >
+                        🔗 Compare Connection
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="paper-sidebar">
@@ -541,6 +661,80 @@ const PaperDetail = () => {
               ) : (
                 <div style={{ color: '#d84315', textAlign: 'center', padding: '20px 0' }}>
                   Failed to retrieve paper metrics.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* RELATIONSHIP MODAL */}
+      {showRelationshipModal && (
+        <div className="premium-detail-modal-overlay" onClick={() => setShowRelationshipModal(false)}>
+          <div className="premium-detail-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="premium-modal-header">
+              <h3>👑 Academic Relationship Analysis</h3>
+              <button className="premium-modal-close-btn" onClick={() => setShowRelationshipModal(false)}>&times;</button>
+            </div>
+            <div className="premium-modal-body">
+              {relationLoading ? (
+                <div style={{ textAlign: 'center', padding: '30px' }}>
+                  <div className="spinner" style={{ margin: '0 auto 12px auto' }}></div>
+                  <p style={{ color: '#ff6d00', fontWeight: '600' }}>Analyzing relationship strength...</p>
+                </div>
+              ) : relationshipData ? (
+                relationshipData.error ? (
+                  <div style={{ color: '#d84315', textAlign: 'center', padding: '20px 0' }}>
+                    {relationshipData.message}
+                  </div>
+                ) : (
+                  <div className="preview-grid">
+                    <div className="preview-row" style={{ background: '#fff8f5', padding: '10px', borderRadius: '8px', border: '1px solid #ffe0b2' }}>
+                      <span className="preview-label" style={{ color: '#e65100', fontWeight: '700' }}>Relationship Score</span>
+                      <span className="preview-value" style={{ color: '#ff6d00', fontSize: '18px', fontWeight: '800' }}>
+                        {formatPercent(relationshipData.score)}
+                      </span>
+                    </div>
+                    <div className="preview-row">
+                      <span className="preview-label">Relationship Class</span>
+                      <span className="preview-value" style={{ textTransform: 'capitalize' }}>{relationshipData.relationship || "N/A"}</span>
+                    </div>
+                    <div className="preview-row">
+                      <span className="preview-label">Relationship Role</span>
+                      <span className="preview-value">{relationshipData.relationshipRole || "N/A"}</span>
+                    </div>
+                    <div style={{ margin: '8px 0', fontSize: '13px', color: '#475569', background: '#f8fafc', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #ff9800' }}>
+                      <strong>Description:</strong> {relationshipData.relationshipDescription || "No description available."}
+                    </div>
+                    
+                    {relationshipData.similarity && (
+                      <div style={{ marginTop: '10px' }}>
+                        <label style={{ fontWeight: '600', color: '#374151', fontSize: '13px', display: 'block', marginBottom: '8px' }}>Similarity Breakdown</label>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                          <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ color: '#64748b' }}>Topics</span>
+                            <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.topicSimilarity)}</span>
+                          </div>
+                          <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ color: '#64748b' }}>Concepts</span>
+                            <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.conceptSimilarity)}</span>
+                          </div>
+                          <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ color: '#64748b' }}>Keywords</span>
+                            <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.keywordSimilarity)}</span>
+                          </div>
+                          <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                            <span style={{ color: '#64748b' }}>Authors</span>
+                            <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.authorSimilarity)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              ) : (
+                <div style={{ color: '#d84315', textAlign: 'center', padding: '20px 0' }}>
+                  No relationship details found.
                 </div>
               )}
             </div>
