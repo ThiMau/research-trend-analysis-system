@@ -12,6 +12,7 @@ import {
   Package,
   Database,
   BookOpen,
+  GitCompare,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import authService from "../../Services/authService";
@@ -90,7 +91,7 @@ export default function Sidebar() {
             className={`menu-item ${isActive("/premium/compare") ? "active" : ""}`}
             onClick={() => navigate("/premium/compare")}
           >
-            <FileText size={18} />
+            <GitCompare size={18} />
             <span>Compare File</span>
           </div>
         )}

@@ -90,7 +90,7 @@ export default function Compare() {
         </p>
       </div>
 
-      <div className="similarity-content-layout">
+      <div className={`similarity-content-layout ${result ? "has-results" : "no-results"}`}>
         {/* Upload Card */}
         <div className="upload-section-card">
           <div
