@@ -1,0 +1,100 @@
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f1f5f9 25%,
+    #e2e8f0 37%,
+    #f1f5f9 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.skeleton-text-line {
+  height: 14px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+}
+
+.skeleton-text-line:last-child {
+  margin-bottom: 0;
+}
+
+.skeleton-card-shimmer {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 25px;
+  background: white;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+.skeleton-card-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.skeleton-card-title {
+  height: 20px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  width: 70%;
+}
+
+.skeleton-card-excerpt {
+  margin-bottom: 15px;
+}
+
+.skeleton-card-footer {
+  height: 16px;
+  border-radius: 4px;
+  width: 30%;
+}
+
+.skeleton-stat-shimmer {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+
+.skeleton-stat-value {
+  height: 36px;
+  width: 50%;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.skeleton-stat-label {
+  height: 14px;
+  width: 80%;
+  border-radius: 4px;
+}
+
+/* Dark mode compatibility */
+body.dark-mode .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #2a2b36 25%,
+    #3f4152 37%,
+    #2a2b36 63%
+  );
+  background-size: 400% 100%;
+}
+
+body.dark-mode .skeleton-card-shimmer,
+body.dark-mode .skeleton-stat-shimmer {
+  background: #1e1e1e;
+  border-color: #2e303a;
+}

@@ -27,6 +27,7 @@ import PaperController from "../Page/Admin/PaperController/PaperController";
 
 import Sidebar from "../components/Sidebar/Sidebar";
 import SearchBar from "../components/SearchBar/SearchBar";
+import ErrorBoundary from "../components/ErrorBoundary/ErrorBoundary";
 import Payment from "../Page/User/Payment/Payment";
 import PaymentSuccess from "../Page/User/Payment/PaymentSuccess";
 import PaymentCancel from "../Page/User/Payment/PaymentCancel";
@@ -60,7 +61,9 @@ function MainLayout({ children, showSearchInput = true }) {
           }}
         >
           <SearchBar showInput={showSearchInput} />
-          {children}
+          <ErrorBoundary>
+            {children}
+          </ErrorBoundary>
         </div>
       </div>
     </div>

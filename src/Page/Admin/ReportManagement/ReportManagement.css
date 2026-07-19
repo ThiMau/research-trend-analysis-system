@@ -1,5 +1,7 @@
 .report-management-container {
   padding: 30px;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .report-management-header {
@@ -13,7 +15,8 @@
 
 .report-management-header p {
   margin: 0;
-  color: #64748b;
+  color: #334155;
+  font-weight: 500;
 }
 
 .stats-grid {
@@ -34,7 +37,8 @@
 .stat-card h3 {
   margin: 0 0 6px;
   font-size: 14px;
-  color: #64748b;
+  color: #334155;
+  font-weight: 600;
 }
 
 .stat-card p {
@@ -72,14 +76,16 @@
   background: #f8fafc;
   font-size: 12px;
   text-transform: uppercase;
-  color: #475569;
+  color: #1e293b;
+  font-weight: 700;
 }
 
 .loading-wrapper,
 .empty-wrapper,
 .error-wrapper {
   padding: 24px;
-  color: #475569;
+  color: #1e293b;
+  font-weight: 500;
 }
 
 .retry-btn {
@@ -140,26 +146,31 @@
 }
 
 .report-modal-card {
-  background: white;
-  padding: 24px;
-  border-radius: 8px;
+  background: var(--bg, white);
+  padding: 28px;
+  border-radius: 12px;
   max-width: 480px;
   width: 100%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .report-modal-card h2 {
   margin: 0;
-  font-size: 20px;
-  color: #1e293b;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .report-detail-row {
   font-size: 14px;
-  color: #475569;
+  color: #1e293b;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
 .modal-input-group {
@@ -170,18 +181,31 @@
 
 .modal-input-group label {
   font-size: 12px;
-  font-weight: 600;
-  color: #475569;
+  font-weight: 700;
+  color: #1e293b;
   text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .modal-input-group textarea,
 .modal-input-group select {
-  padding: 8px;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 8px;
   font-size: 14px;
-  background: white;
+  color: var(--text-h, #1e293b);
+  background-color: var(--bg, #ffffff);
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-font-smoothing: subpixel-antialiased;
+  backface-visibility: hidden;
+}
+
+.modal-input-group textarea:focus,
+.modal-input-group select:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
 }
 
 .modal-actions {

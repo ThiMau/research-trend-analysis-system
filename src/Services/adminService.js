@@ -24,7 +24,7 @@ const adminService = {
   },
 
   getReports: async () => {
-    const response = await axiosClient.get("/reports/admin");
+    const response = await axiosClient.get("/api/admin/reports");
     return response.data;
   },
 
@@ -112,7 +112,7 @@ const adminService = {
   },
 
   respondToReport: async (reportId, data) => {
-    const response = await axiosClient.patch(`/reports/admin/${reportId}`, data);
+    const response = await axiosClient.patch(`/api/admin/reports/${reportId}`, data);
     return response.data;
   },
 

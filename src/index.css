@@ -1,8 +1,8 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
+  --text: #1e293b;
+  --text-h: #0f172a;
   --bg: #fff;
-  --border: #e5e4e7;
+  --border: #d1d5db;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
   --accent-bg: rgba(170, 59, 255, 0.1);
@@ -140,4 +140,40 @@ body.dark-mode .search-input {
 
 body.dark-mode input {
   color: white;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Ensure all types of inputs (including datetime-local) have strong dark text colors */
+input,
+textarea,
+select {
+  color: #0f172a !important;
+  font-weight: 500 !important;
+}
+
+body.dark-mode input,
+body.dark-mode textarea,
+body.dark-mode select {
+  color: #f3f4f6 !important;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Fix dropdown option text being white/faded in select elements */
+select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+body.dark-mode select option {
+  background-color: #1e1e24 !important;
+  color: #f3f4f6 !important;
 }

@@ -5,23 +5,23 @@ import axiosClient from "../Api/axiosClient";
 // ======================
 
 const getFolders = () => {
-    return axiosClient.get("/bookmarks/folders");
+    return axiosClient.get("/api/member/bookmarks/folders");
 };
 
 const createFolder = (folderName) => {
-    return axiosClient.post("/bookmarks/folders", {
+    return axiosClient.post("/api/member/bookmarks/folders", {
         folderName,
     });
 };
 
 const updateFolder = (folderId, folderName) => {
-    return axiosClient.put(`/bookmarks/folders/${folderId}`, {
+    return axiosClient.put(`/api/member/bookmarks/folders/${folderId}`, {
         folderName,
     });
 };
 
 const deleteFolder = (folderId) => {
-    return axiosClient.delete(`/bookmarks/folders/${folderId}`);
+    return axiosClient.delete(`/api/member/bookmarks/folders/${folderId}`);
 };
 
 // ======================
@@ -29,28 +29,28 @@ const deleteFolder = (folderId) => {
 // ======================
 
 const getFolderPapers = (folderId) => {
-    return axiosClient.get(`/bookmarks/folders/${folderId}/papers`);
+    return axiosClient.get(`/api/member/bookmarks/folders/${folderId}/papers`);
 };
 
 const addPaperToFolder = (folderId, paperId, note = "") => {
-    return axiosClient.post(`/bookmarks/folders/${folderId}/papers`, {
+    return axiosClient.post(`/api/member/bookmarks/folders/${folderId}/papers`, {
         paperId,
         note,
     });
 };
 
 const removeBookmark = (bookmarkId) => {
-    return axiosClient.delete(`/bookmarks/papers/${bookmarkId}`);
+    return axiosClient.delete(`/api/member/bookmarks/papers/${bookmarkId}`);
 };
 
 const updateNote = (bookmarkId, note) => {
-    return axiosClient.put(`/bookmarks/papers/${bookmarkId}/note`, {
+    return axiosClient.put(`/api/member/bookmarks/papers/${bookmarkId}/note`, {
         note,
     });
 };
 
 const checkBookmark = (paperId) => {
-    return axiosClient.get(`/bookmarks/check/${paperId}`);
+    return axiosClient.get(`/api/member/bookmarks/check/${paperId}`);
 };
 
 const bookmarkService = {

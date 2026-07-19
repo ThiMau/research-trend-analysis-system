@@ -5,6 +5,7 @@ import userService from '../../../Services/userService';
 import premiumService from '../../../Services/premiumService';
 import bookmarkService from '../../../Services/bookmarkService';
 import Chart from '../../../components/Chart/Chart';
+import { SkeletonCard, SkeletonStats, SkeletonTopicRow } from '../../../components/Skeleton/Skeleton';
 
 function StatCard({ label, value }) {
 	return (
@@ -31,10 +32,6 @@ function PaperCard({ paper }) {
 			</div>
 			<h4 className="paper-title">{paper?.title || paper?.name || 'Untitled'}</h4>
 			<p className="paper-excerpt">{paper?.paperAbstract || paper?.abstract || paper?.excerpt || 'No summary available.'}</p>
-			<div className="paper-actions">
-				<button className="icon-btn">☆</button>
-				<button className="icon-btn">⤴</button>
-			</div>
 		</article>
 	);
 }
@@ -180,25 +177,36 @@ export default function Dashboard() {
 				</header>
 
 				<section className="stats-row">
-					<StatCard
-						label="Total Publications"
-						value={totalPapers}
-					/>
+					{loading ? (
+						<>
+							<SkeletonStats />
+							<SkeletonStats />
+							<SkeletonStats />
+							<SkeletonStats />
+						</>
+					) : (
+						<>
+							<StatCard
+								label="Total Publications"
+								value={totalPapers}
+							/>
 
-					<StatCard
-						label="Saved Publications"
-						value={savedPapers}
-					/>
+							<StatCard
+								label="Saved Publications"
+								value={savedPapers}
+							/>
 
-					<StatCard
-						label="Followed Topics"
-						value={followTopics.length}
-					/>
+							<StatCard
+								label="Followed Topics"
+								value={followTopics.length}
+							/>
 
-					<StatCard
-						label="Followed Authors"
-						value={followAuthors.length}
-					/>
+							<StatCard
+								label="Followed Authors"
+								value={followAuthors.length}
+							/>
+						</>
+					)}
 				</section>
 
 				<section className="content-grid">
@@ -214,22 +222,22 @@ export default function Dashboard() {
 									<table className="premium-table" style={{ width: '100%', borderCollapse: 'collapse', marginTop: '8px', fontSize: '13px' }}>
 										<tbody>
 											<tr style={{ borderBottom: '1px solid #eee' }}>
-												<td style={{ padding: '6px 0', color: '#666' }}>Plan</td>
-												<td style={{ padding: '6px 0', textAlign: 'right', fontWeight: 'bold' }}>{subscription?.packageName || 'Premium Package'}</td>
+												<td style={{ padding: '8px 0', color: '#334155', fontWeight: '500' }}>Plan</td>
+												<td style={{ padding: '8px 0', textAlign: 'right', fontWeight: 'bold', color: '#1e293b' }}>{subscription?.packageName || 'Premium Package'}</td>
 											</tr>
 											<tr style={{ borderBottom: '1px solid #eee' }}>
-												<td style={{ padding: '6px 0', color: '#666' }}>Status</td>
-												<td style={{ padding: '6px 0', textAlign: 'right', color: '#2e7d32', fontWeight: 'bold' }}>{subscription?.status || 'ACTIVE'}</td>
+												<td style={{ padding: '8px 0', color: '#334155', fontWeight: '500' }}>Status</td>
+												<td style={{ padding: '8px 0', textAlign: 'right', color: '#166534', fontWeight: 'bold' }}>{subscription?.status || 'ACTIVE'}</td>
 											</tr>
 											<tr style={{ borderBottom: '1px solid #eee' }}>
-												<td style={{ padding: '6px 0', color: '#666' }}>Start Date</td>
-												<td style={{ padding: '6px 0', textAlign: 'right' }}>
+												<td style={{ padding: '8px 0', color: '#334155', fontWeight: '500' }}>Start Date</td>
+												<td style={{ padding: '8px 0', textAlign: 'right', color: '#1e293b', fontWeight: '600' }}>
 													{subscription?.startDate ? new Date(subscription.startDate).toLocaleDateString() : '-'}
 												</td>
 											</tr>
 											<tr>
-												<td style={{ padding: '6px 0', color: '#666' }}>Expiry Date</td>
-												<td style={{ padding: '6px 0', textAlign: 'right', fontWeight: '500' }}>
+												<td style={{ padding: '8px 0', color: '#334155', fontWeight: '500' }}>Expiry Date</td>
+												<td style={{ padding: '8px 0', textAlign: 'right', fontWeight: '700', color: '#1e293b' }}>
 													{subscription?.endDate ? new Date(subscription.endDate).toLocaleDateString() : '-'}
 												</td>
 											</tr>
@@ -257,13 +265,18 @@ export default function Dashboard() {
 								<h3>Followed Topics</h3>
 							</div>
 
-							{followTopics.length === 0 && (
+							{loading ? (
+								<div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+									<SkeletonTopicRow />
+									<SkeletonTopicRow />
+								</div>
+							) : followTopics.length === 0 ? (
 								<div className="empty-panel">
 									No followed topics.
 								</div>
-							)}
+							) : null}
 
-							{isUserPremium ? (
+							{!loading && (isUserPremium ? (
 								<div className="premium-topics-list" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
 									{followTopics.map((topic) => {
 										// find matching trend in topicTrends
@@ -314,7 +327,7 @@ export default function Dashboard() {
 										</button>
 									))}
 								</div>
-							)}
+							))}
 						</div>
 
 						{/* Followed Authors */}
@@ -376,14 +389,22 @@ export default function Dashboard() {
 							</div>
 
 							<div className="papers-list scrollable">
-								{loading && <div>Loading suggested papers...</div>}
-								{error && <div className="error-message">{error}</div>}
-								{!loading && !error && suggested.length === 0 && (
-									<div>No suggested papers available.</div>
+								{loading ? (
+									<>
+										<SkeletonCard />
+										<SkeletonCard />
+									</>
+								) : (
+									<>
+										{error && <div className="error-message">{error}</div>}
+										{!error && suggested.length === 0 && (
+											<div>No suggested papers available.</div>
+										)}
+										{suggested.map((paper) => (
+											<PaperCard key={paper.paperId || paper.id} paper={paper} />
+										))}
+									</>
 								)}
-								{!loading && suggested.map((paper) => (
-									<PaperCard key={paper.paperId || paper.id} paper={paper} />
-								))}
 							</div>
 						</div>
 
@@ -394,13 +415,21 @@ export default function Dashboard() {
 							</div>
 
 							<div className="papers-list scrollable">
-								{loading && <div>Loading recommendations...</div>}
-								{!loading && personalizedPapers.length === 0 && (
-									<div>No personalized recommendations available. Try following some topics!</div>
+								{loading ? (
+									<>
+										<SkeletonCard />
+										<SkeletonCard />
+									</>
+								) : (
+									<>
+										{personalizedPapers.length === 0 && (
+											<div>No personalized recommendations available. Try following some topics!</div>
+										)}
+										{personalizedPapers.map((paper) => (
+											<PaperCard key={paper.paperId || paper.id} paper={paper} />
+										))}
+									</>
 								)}
-								{!loading && personalizedPapers.map((paper) => (
-									<PaperCard key={paper.paperId || paper.id} paper={paper} />
-								))}
 							</div>
 						</div>
 

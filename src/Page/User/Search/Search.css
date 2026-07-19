@@ -39,6 +39,7 @@
   outline: none;
   font-size: 14px;
   background: transparent;
+  color: #1e293b;
 }
 
 .search-btn {
@@ -407,7 +408,6 @@
   white-space: nowrap !important;
   margin-right: 12px !important;
   text-align: left !important;
-  display: inline-block !important;
 }
 
 .history-delete-btn-page {
@@ -439,4 +439,32 @@
 .history-delete-btn-page:hover {
   color: #ef4444 !important;
   background-color: #fee2e2 !important;
+}
+
+/* Dark Mode Overrides */
+body.dark-mode .search-page {
+  background: #121212;
+}
+
+body.dark-mode .search-box {
+  background: #1e1e1e;
+  border-color: #444;
+}
+
+body.dark-mode .search-box input {
+  color: white;
+}
+
+body.dark-mode .search-btn {
+  background: #2563eb;
+}
+
+body.dark-mode .quick-tags button {
+  background: #1e1e1e;
+  border-color: #444;
+  color: #9ca3af;
+}
+
+body.dark-mode .quick-tags button:hover {
+  background: #2a2a2a;
 }

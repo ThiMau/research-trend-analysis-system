@@ -24,8 +24,7 @@ const PublicationCard = ({ paper, returnTo }) => {
       </p>
 
       <div className="paper-actions">
-        <button className="icon-btn">☆</button>
-        <div style={{ marginLeft: 'auto', color: '#6b7280' }}>Citations: {paper.citationCount ?? 0}</div>
+        <div style={{ marginLeft: 'auto', color: '#6b7280', fontSize: '13px' }}>Citations: {paper.citationCount ?? 0}</div>
       </div>
     </article>
   );

@@ -10,6 +10,7 @@ import {
 import axiosClient from "../../../Api/axiosClient";
 import PublicationCard from "../../../components/PublicationCard/PublicationCard";
 import userService from "../../../Services/userService";
+import { SkeletonCard } from "../../../components/Skeleton/Skeleton";
 
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -33,6 +34,7 @@ export default function SearchPage() {
   });
 
   const [history, setHistory] = useState([]);
+  const [suggestions, setSuggestions] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const searchContainerRef = useRef(null);
 
@@ -44,6 +46,26 @@ export default function SearchPage() {
       console.error("Failed to fetch search history", err);
     }
   };
+
+  useEffect(() => {
+    if (!keyword.trim()) {
+      setSuggestions([]);
+      return;
+    }
+
+    const delayDebounceFn = setTimeout(async () => {
+      try {
+        const response = await axiosClient.get("/api/member/papers/filters/keywords", {
+          params: { search: keyword.trim() }
+        });
+        setSuggestions(response.data?.result || []);
+      } catch (err) {
+        console.error("Failed to fetch search suggestions", err);
+      }
+    }, 250);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [keyword]);
 
   const handleDeleteHistory = async (e, historyId) => {
     e.stopPropagation();
@@ -65,17 +87,23 @@ export default function SearchPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const triggerSearchSubmit = (searchTerm = keyword) => {
+    const trimmed = searchTerm.trim();
+    if (trimmed) {
+      userService.saveSearchHistory(trimmed).catch(err => {
+        console.error("Failed to save search history on search page", err);
+      });
+    }
+    handleSearch(0, 10, trimmed);
+  };
+
   const handleSearch = useCallback(async (page = 0, size = 10, searchTermParam) => {
     const searchTerm = searchTermParam !== undefined ? searchTermParam : keyword;
     setLoading(true);
     setError("");
     try {
       const trimmed = searchTerm.trim();
-      if (trimmed) {
-        userService.saveSearchHistory(trimmed).catch(err => {
-          console.error("Failed to save search history on search page", err);
-        });
-      }
+      // Giao dịch lưu lịch sử đã được tách riêng vào triggerSearchSubmit để chỉ gọi khi nhấn Enter/Click Search
       // Loại bỏ các param rỗng để tránh backend lỗi 500
       const rawParams = {
         fieldId: filters.fieldId,
@@ -114,11 +142,13 @@ export default function SearchPage() {
 
 
 
-  // Search khi mở trang lần đầu
+  // Search khi mở trang lần đầu hoặc khi URL search param thay đổi
   useEffect(() => {
-    handleSearch(0, 10, initialKeyword);
+    const currentKw = searchParams.get("keyword") || "";
+    setKeyword(currentKw);
+    handleSearch(0, 10, currentKw);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams]);
 
   // Search lại khi filter thay đổi (bỏ qua lần render đầu)
   const isFirstRender = React.useRef(true);
@@ -220,44 +250,74 @@ export default function SearchPage() {
               placeholder="Search publications by title, DOI, or keywords..."
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  handleSearch();
+                  triggerSearchSubmit();
                   setShowDropdown(false);
                 }
               }}
             />
           </div>
 
-          {showDropdown && history.length > 0 && (
+          {showDropdown && (
             <div className="search-history-dropdown-page">
-              <div className="dropdown-title-page">Recent Searches</div>
-              <div className="history-list-container-page">
-                {history.map((item) => (
-                  <div
-                    key={item.historyId}
-                    className="history-list-item-page"
-                    onClick={() => {
-                      setKeyword(item.keyword);
-                      handleSearch(0, 10, item.keyword);
-                      setShowDropdown(false);
-                    }}
-                  >
-                    <span className="history-text-page">{item.keyword}</span>
-                    <button
-                      type="button"
-                      className="history-delete-btn-page"
-                      onClick={(e) => handleDeleteHistory(e, item.historyId)}
-                    >
-                      <X size={14} />
-                    </button>
+              {!keyword.trim() && history.length > 0 && (
+                <>
+                  <div className="dropdown-title-page">Recent Searches</div>
+                  <div className="history-list-container-page">
+                    {history.map((item) => (
+                      <div
+                        key={item.historyId}
+                        className="history-list-item-page"
+                        onClick={() => {
+                          setKeyword(item.keyword);
+                          handleSearch(0, 10, item.keyword);
+                          setShowDropdown(false);
+                        }}
+                      >
+                        <span className="history-text-page">{item.keyword}</span>
+                        <button
+                          type="button"
+                          className="history-delete-btn-page"
+                          onClick={(e) => handleDeleteHistory(e, item.historyId)}
+                        >
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </>
+              )}
+
+              {keyword.trim() && suggestions.length > 0 && (
+                <>
+                  <div className="dropdown-title-page">Suggestions</div>
+                  <div className="history-list-container-page">
+                    {suggestions.slice(0, 10).map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="history-list-item-page"
+                        onClick={() => {
+                          setKeyword(item.label);
+                          handleSearch(0, 10, item.label);
+                          setShowDropdown(false);
+                        }}
+                      >
+                        <span className="history-text-page" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          🔍 {item.label}
+                          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'normal' }}>
+                            ({item.count} papers)
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
 
         <button className="search-btn" onClick={() => {
-          handleSearch();
+          triggerSearchSubmit();
           setShowDropdown(false);
         }}>
           Search
@@ -354,16 +414,22 @@ export default function SearchPage() {
       </div>
 
       <div className="paper-list">
-        {loading && <div>Loading results...</div>}
-        {error && <div className="error" style={{ color: "red" }}>{error}</div>}
-
-        {!loading && papers.length === 0 && <div>No results. Try a different keyword.</div>}
-
-        {!loading &&
-          papers.map((paper, index) => {
-            const returnTo = `/search?keyword=${encodeURIComponent(keyword || '')}`;
-            return <PublicationCard key={paper.paperId || index} paper={paper} returnTo={returnTo} />;
-          })}
+        {loading ? (
+          <>
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </>
+        ) : (
+          <>
+            {error && <div className="error" style={{ color: "red" }}>{error}</div>}
+            {papers.length === 0 && <div>No results. Try a different keyword.</div>}
+            {papers.map((paper, index) => {
+              const returnTo = `/search?keyword=${encodeURIComponent(keyword || '')}`;
+              return <PublicationCard key={paper.paperId || index} paper={paper} returnTo={returnTo} />;
+            })}
+          </>
+        )}
       </div>
 
       {totalPages > 1 && (

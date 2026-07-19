@@ -1,41 +1,65 @@
 import "./MyLibrary.css";
 import { useState } from "react";
 import Folder from "../../../components/Folder/Folder";
+import LibraryDialog from "../../../components/Folder/LibraryDialog";
 import bookmarkService from "../../../Services/bookmarkService";
 
 export default function MyLibrary() {
 
     const [papers, setPapers] = useState([]);
     const [selectedFolder, setSelectedFolder] = useState(null);
+    const [dialogConfig, setDialogConfig] = useState({
+        open: false,
+        title: "",
+        message: "",
+        type: "confirm",
+        defaultValue: "",
+        onConfirm: () => {}
+    });
 
     const handleFolderChange = (folder, paperList) => {
         setSelectedFolder(folder);
         setPapers(paperList);
     };
 
-    const handleEditNote = async (paper) => {
-        const newNote = window.prompt("Edit Note for: " + paper.title, paper.note || "");
-        if (newNote !== null) {
-            try {
-                await bookmarkService.updateNote(paper.bookmarkId, newNote.trim());
-                setPapers(prev => prev.map(p => p.bookmarkId === paper.bookmarkId ? { ...p, note: newNote.trim() } : p));
-            } catch (err) {
-                console.error(err);
-                alert("Failed to update note");
+    const handleEditNote = (paper) => {
+        setDialogConfig({
+            open: true,
+            title: "Edit Note",
+            message: `Edit note for "${paper.title}":`,
+            type: "prompt",
+            defaultValue: paper.note || "",
+            onConfirm: async (newNote) => {
+                try {
+                    await bookmarkService.updateNote(paper.bookmarkId, newNote.trim());
+                    setPapers(prev => prev.map(p => p.bookmarkId === paper.bookmarkId ? { ...p, note: newNote.trim() } : p));
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to update note");
+                }
+                setDialogConfig(prev => ({ ...prev, open: false }));
             }
-        }
+        });
     };
 
-    const handleRemovePaper = async (bookmarkId) => {
-        if (window.confirm("Are you sure you want to remove this paper from the folder?")) {
-            try {
-                await bookmarkService.removeBookmark(bookmarkId);
-                setPapers(prev => prev.filter(p => p.bookmarkId !== bookmarkId));
-            } catch (err) {
-                console.error(err);
-                alert("Failed to remove paper");
+    const handleRemovePaper = (bookmarkId, paperTitle) => {
+        setDialogConfig({
+            open: true,
+            title: "Remove Paper",
+            message: `Are you sure you want to remove "${paperTitle}" from this folder?`,
+            type: "confirm",
+            defaultValue: "",
+            onConfirm: async () => {
+                try {
+                    await bookmarkService.removeBookmark(bookmarkId);
+                    setPapers(prev => prev.filter(p => p.bookmarkId !== bookmarkId));
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to remove paper");
+                }
+                setDialogConfig(prev => ({ ...prev, open: false }));
             }
-        }
+        });
     };
 
 
@@ -174,7 +198,7 @@ export default function MyLibrary() {
                                                 </button>
                                                 <button
                                                     className="library-remove-btn"
-                                                    onClick={() => handleRemovePaper(paper.bookmarkId)}
+                                                    onClick={() => handleRemovePaper(paper.bookmarkId, paper.title)}
                                                 >
                                                     Remove
                                                 </button>
@@ -200,7 +224,15 @@ export default function MyLibrary() {
 
             </div>
 
-
+            <LibraryDialog
+                open={dialogConfig.open}
+                title={dialogConfig.title}
+                message={dialogConfig.message}
+                type={dialogConfig.type}
+                defaultValue={dialogConfig.defaultValue}
+                onClose={() => setDialogConfig(prev => ({ ...prev, open: false }))}
+                onConfirm={dialogConfig.onConfirm}
+            />
         </div>
     )
 

@@ -22,7 +22,9 @@ const authService = {
 
     const token = response?.data?.result?.token;
     const role = response?.data?.result?.role;
-    const premium = response?.data?.result?.premium;
+    const premium = response?.data?.result?.isPremium !== undefined 
+      ? response?.data?.result?.isPremium 
+      : response?.data?.result?.premium;
 
     saveAuthData(token, role, premium);
 

@@ -49,7 +49,7 @@ export default function ReportManagement() {
   const handleOpenRespond = (report) => {
     setSelectedReport(report);
     setAdminResponseText(report.adminResponse || report.feedback || "");
-    setStatus(report.status || "RESOLVED");
+    setStatus(report.status === "PENDING" ? "RESOLVED" : report.status || "RESOLVED");
   };
 
   const handleCloseRespond = () => {
@@ -186,8 +186,13 @@ export default function ReportManagement() {
             <div className="modal-input-group">
               <label>Status</label>
               <select value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="PENDING">Pending</option>
+                {selectedReport?.status === "PENDING" && (
+                  <option value="PENDING">Pending</option>
+                )}
                 <option value="RESOLVED">Resolved</option>
+                {selectedReport?.status === "REJECTED" && (
+                  <option value="REJECTED">Rejected</option>
+                )}
               </select>
             </div>
             

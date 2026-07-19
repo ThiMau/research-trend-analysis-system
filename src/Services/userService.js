@@ -159,28 +159,28 @@ const userService = {
 
   getFollowTopics: async () => {
     const response = await axiosClient.get(
-      "/follow/topics"
+      "/api/member/follow/topics"
     );
     return response.data;
   },
 
   getFollowAuthors: async () => {
     const response = await axiosClient.get(
-      "/follow/authors"
+      "/api/member/follow/authors"
     );
     return response.data;
   },
 
   getFollowJournals: async () => {
     const response = await axiosClient.get(
-      "/follow/journals"
+      "/api/member/follow/journals"
     );
     return response.data;
   },
 
   followTopic: async (topicId) => {
     const response = await axiosClient.post(
-      "/follow/topics",
+      "/api/member/follow/topics",
       {
         topicId,
       }
@@ -190,14 +190,14 @@ const userService = {
 
   unfollowTopic: async (topicId) => {
     const response = await axiosClient.delete(
-      `/follow/topics/${topicId}`
+      `/api/member/follow/topics/${topicId}`
     );
     return response.data;
   },
 
   followAuthor: async (authorId) => {
     const response = await axiosClient.post(
-      "/follow/authors",
+      "/api/member/follow/authors",
       {
         authorId,
       }
@@ -207,14 +207,14 @@ const userService = {
 
   unfollowAuthor: async (authorId) => {
     const response = await axiosClient.delete(
-      `/follow/authors/${authorId}`
+      `/api/member/follow/authors/${authorId}`
     );
     return response.data;
   },
 
   followJournal: async (journalId) => {
     const response = await axiosClient.post(
-      "/follow/journals",
+      "/api/member/follow/journals",
       {
         journalId,
       }
@@ -224,7 +224,7 @@ const userService = {
 
   unfollowJournal: async (journalId) => {
     const response = await axiosClient.delete(
-      `/follow/journals/${journalId}`
+      `/api/member/follow/journals/${journalId}`
     );
     return response.data;
   },
@@ -315,7 +315,7 @@ const userService = {
 
   createReport: async (data) => {
     const response = await axiosClient.post(
-      "/reports",
+      "/api/member/reports",
       data
     );
     return response.data;
@@ -323,7 +323,7 @@ const userService = {
 
   getMyReports: async () => {
     const response = await axiosClient.get(
-      "/reports/my"
+      "/api/member/reports/my"
     );
     return response.data;
   },
@@ -438,6 +438,44 @@ const userService = {
 
   getPersonalizedDashboard: async () => {
     const response = await axiosClient.get("/api/member/dashboard/personalized");
+    return response.data;
+  },
+
+  // ======================
+  // SEARCH FILTERS
+  // ======================
+
+  getPaperFilterYears: async () => {
+    const response = await axiosClient.get("/api/member/papers/filters/years");
+    return response.data;
+  },
+
+  getPaperFilterTopics: async () => {
+    const response = await axiosClient.get("/api/member/papers/filters/topics");
+    return response.data;
+  },
+
+  getPaperFilterKeywords: async () => {
+    const response = await axiosClient.get("/api/member/papers/filters/keywords");
+    return response.data;
+  },
+
+  getPaperFilterJournals: async () => {
+    const response = await axiosClient.get("/api/member/papers/filters/journals");
+    return response.data;
+  },
+
+  // ======================
+  // RESEARCH CONTEXT
+  // ======================
+
+  getResearchContext: async (paperId) => {
+    const response = await axiosClient.get(`/api/member/papers/${paperId}/research-context`);
+    return response.data;
+  },
+
+  getOpenAlexResearchContext: async (openAlexId) => {
+    const response = await axiosClient.get(`/api/member/papers/openalex/${openAlexId}/research-context`);
     return response.data;
   },
 };

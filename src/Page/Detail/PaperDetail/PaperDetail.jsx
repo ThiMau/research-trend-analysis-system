@@ -5,6 +5,20 @@ import "./PaperDetail.css";
 import SaveToFolder from "../../../components/Folder/SaveToFolder";
 import bookmarkService from "../../../Services/bookmarkService";
 import CitationGraph from "../../../components/CitationGraph/CitationGraph";
+import { 
+  ArrowLeft, 
+  FolderPlus, 
+  AlertTriangle, 
+  Share2, 
+  BookOpen, 
+  Lightbulb, 
+  FileText, 
+  Quote, 
+  Calendar, 
+  Bookmark, 
+  User, 
+  Globe 
+} from "lucide-react";
 
 const PaperDetail = () => {
   const { paperId } = useParams();
@@ -278,34 +292,50 @@ const PaperDetail = () => {
   return (
     <div className="paper-detail-page">
       <div className="paper-main">
-        <div className="breadcrumb" onClick={() => navigate(returnTo)} style={{ cursor: 'pointer' }}>← Back to Search</div>
+        <div className="breadcrumb-link" onClick={() => navigate(returnTo)}>
+          <ArrowLeft size={16} /> Back to Search
+        </div>
 
-        <span className="journal-tag">{paper.journalName}</span>
+        {paper.journalName && (
+          <span className="journal-badge">{paper.journalName}</span>
+        )}
 
         <h1>{paper.title}</h1>
 
-        <div className="authors">{paper.authors?.map((a) => a.fullName).join(", ")}</div>
+        <div className="authors-list">
+          {paper.authors && paper.authors.length > 0 ? (
+            paper.authors.map((a) => a.fullName).join(", ")
+          ) : (
+            <span style={{ fontStyle: "italic", color: "#94a3b8" }}>No authors listed</span>
+          )}
+        </div>
 
-        <div className="paper-info">Published: {paper.publicationYear}</div>
+        <div className="paper-meta-info">
+          <div className="paper-meta-item">
+            <Calendar size={15} />
+            <span>Published: {paper.publicationYear}</span>
+          </div>
+        </div>
 
-        <div className="action-buttons" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-          <button onClick={() => setShowFolder(true)}>
-            Save to Folder
+        <div className="action-buttons-group">
+          <button className="btn-secondary" onClick={() => setShowFolder(true)}>
+            <FolderPlus size={16} /> Save to Folder
           </button>
           <button
+            className="btn-danger-outline"
             onClick={() =>
               navigate("/report", {
                 state: { paper },
               })
             }
           >
-            Report Paper
+            <AlertTriangle size={16} /> Report Paper
           </button>
           
           {isPremium && (
             <button
               onClick={() => setShowCitationGraph(true)}
-              className="citation-graph-btn"
+              className="btn-premium-orange"
             >
               👑 Citation Knowledge Graph
             </button>
@@ -313,30 +343,30 @@ const PaperDetail = () => {
         </div>
 
         {/* Tab Headers */}
-        <div className="detail-tabs">
+        <div className="paper-detail-tabs">
           <button 
-            className={`tab-btn ${activeTab === "overview" ? "active" : ""}`}
+            className={`paper-detail-tab-btn ${activeTab === "overview" ? "active" : ""}`}
             onClick={() => setActiveTab("overview")}
           >
-            📄 Overview
+            <BookOpen size={16} /> Overview
           </button>
           <button 
-            className={`tab-btn ${activeTab === "context" ? "active" : ""}`}
+            className={`paper-detail-tab-btn ${activeTab === "context" ? "active" : ""}`}
             onClick={() => setActiveTab("context")}
           >
-            💡 Research Context
+            <Lightbulb size={16} /> Research Context
           </button>
           <button 
-            className={`tab-btn ${activeTab === "references" ? "active" : ""}`}
+            className={`paper-detail-tab-btn ${activeTab === "references" ? "active" : ""}`}
             onClick={() => setActiveTab("references")}
           >
-            📚 References ({isPremium ? references.length : "?"})
+            <FileText size={16} /> References ({isPremium ? references.length : "?"})
           </button>
           <button 
-            className={`tab-btn ${activeTab === "citedby" ? "active" : ""}`}
+            className={`paper-detail-tab-btn ${activeTab === "citedby" ? "active" : ""}`}
             onClick={() => setActiveTab("citedby")}
           >
-            📣 Cited By ({isPremium ? citedBy.length : "?"})
+            <Quote size={16} /> Cited By ({isPremium ? citedBy.length : "?"})
           </button>
         </div>
 
@@ -344,42 +374,50 @@ const PaperDetail = () => {
         {activeTab === "overview" && (
           <div className="tab-pane-content">
             <h2>Abstract</h2>
-            <p className="abstract">{paper.paperAbstract}</p>
+            <p className="abstract-text">{paper.paperAbstract}</p>
 
-            <div className="metadata">
+            <div className="metadata-section">
               <h3>Keywords</h3>
-              <div className="keyword-list">
-                {paper.keywords?.map((keyword, index) => (
-                  <span key={index}>
-                    {keyword}
-                  </span>
-                ))}
+              <div className="tag-list">
+                {paper.keywords && paper.keywords.length > 0 ? (
+                  paper.keywords.map((keyword, index) => (
+                    <span key={index} className="meta-keyword-tag">
+                      {keyword}
+                    </span>
+                  ))
+                ) : (
+                  <span style={{ fontStyle: "italic", color: "#94a3b8", fontSize: "0.9rem" }}>No keywords listed</span>
+                )}
               </div>
 
-              <h3 className="topic-title">
+              <h3 className="section-spacer">
                 Topics
               </h3>
 
-              <div className="topic-list">
-                {paper.topics?.map((topicName) => {
-                  const topic = allTopics.find(
-                    t => t.topicName === topicName
-                  );
+              <div className="tag-list">
+                {paper.topics && paper.topics.length > 0 ? (
+                  paper.topics.map((topicName) => {
+                    const topic = allTopics.find(
+                      t => t.topicName === topicName
+                    );
 
-                  return (
-                    <span
-                      key={topicName}
-                      className="topic-tag"
-                      onClick={() => {
-                        if (topic) {
-                          navigate(`/topics/${topic.topicId}`);
-                        }
-                      }}
-                    >
-                      {topicName}
-                    </span>
-                  );
-                })}
+                    return (
+                      <span
+                        key={topicName}
+                        className="meta-topic-tag"
+                        onClick={() => {
+                          if (topic) {
+                            navigate(`/topics/${topic.topicId}`);
+                          }
+                        }}
+                      >
+                        {topicName}
+                      </span>
+                    );
+                  })
+                ) : (
+                  <span style={{ fontStyle: "italic", color: "#94a3b8", fontSize: "0.9rem" }}>No topics listed</span>
+                )}
               </div>
 
               {(paper.doi || paper.openAlexId) && (
@@ -396,7 +434,7 @@ const PaperDetail = () => {
                       }
                     }}
                   >
-                    🌐 Open Original Paper
+                    <Globe size={15} /> Open Original Paper
                   </button>
                 </div>
               )}
@@ -538,19 +576,18 @@ const PaperDetail = () => {
                 ) : (
                   <div className="references-list-wrapper" style={{ maxHeight: '500px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
                     {references.map((ref, idx) => (
-                      <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                        <div style={{ flex: 1 }}>
-                          <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
-                          <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                      <div key={ref.openAlexId || idx} className="reference-item-card">
+                        <div className="reference-item-info">
+                          <h5>{ref.title}</h5>
+                          <p className="reference-item-meta">
                             Year: {ref.publicationYear} • Citations: {ref.citedByCount}
                           </p>
                         </div>
                         <button 
                           className="premium-btn-orange-mini"
-                          style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
                           onClick={() => handleCompareRelationship(ref.openAlexId.replace(/.*\//, ""))}
                         >
-                          🔗 Compare Connection
+                          Compare Connection
                         </button>
                       </div>
                     ))}
@@ -585,19 +622,18 @@ const PaperDetail = () => {
                 ) : (
                   <div className="references-list-wrapper" style={{ maxHeight: '500px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '8px' }}>
                     {citedBy.map((cit, idx) => (
-                      <div key={cit.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                        <div style={{ flex: 1 }}>
-                          <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{cit.title}</h5>
-                          <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
+                      <div key={cit.openAlexId || idx} className="reference-item-card">
+                        <div className="reference-item-info">
+                          <h5>{cit.title}</h5>
+                          <p className="reference-item-meta">
                             Year: {cit.publicationYear} • Citations: {cit.citedByCount}
                           </p>
                         </div>
                         <button 
                           className="premium-btn-orange-mini"
-                          style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
                           onClick={() => handleCompareRelationship(cit.openAlexId.replace(/.*\//, ""))}
                         >
-                          🔗 Compare Connection
+                          Compare Connection
                         </button>
                       </div>
                     ))}
@@ -613,23 +649,27 @@ const PaperDetail = () => {
         {/* AUTHORS SUMMARY */}
         <div className="sidebar-card">
           <h3>Authors</h3>
-          {paper.authors?.map((author) => (
-            <div key={author.authorId} className="author-item" style={{ paddingBottom: '12px', marginBottom: '12px' }}>
-              <h4 style={{ margin: '0 0 4px 0' }}>
-                <Link to={`/authors/${author.authorId}`}>{author.fullName}</Link>
-              </h4>
-              <p style={{ margin: '0', fontSize: '13px', color: '#64748b' }}>{author.affiliation}</p>
-              
-              {isPremium && (
-                <button 
-                  className="premium-btn-orange-mini"
-                  onClick={() => handleAuthorPreview(author.authorId)}
-                >
-                  <span>👑</span> AI Preview Profile
-                </button>
-              )}
-            </div>
-          ))}
+          {paper.authors && paper.authors.length > 0 ? (
+            paper.authors.map((author) => (
+              <div key={author.authorId} className="sidebar-author-item">
+                <h4>
+                  <Link to={`/authors/${author.authorId}`}>{author.fullName}</Link>
+                </h4>
+                <p>{author.affiliation || "No affiliation listed"}</p>
+                
+                {isPremium && (
+                  <button 
+                    className="premium-btn-orange-mini"
+                    onClick={() => handleAuthorPreview(author.authorId)}
+                  >
+                    <span>👑</span> AI Preview Profile
+                  </button>
+                )}
+              </div>
+            ))
+          ) : (
+            <p style={{ color: "#64748b", fontSize: "0.9rem", fontStyle: "italic", margin: 0 }}>No authors listed</p>
+          )}
         </div>
 
         {/* JOURNAL SUMMARY */}

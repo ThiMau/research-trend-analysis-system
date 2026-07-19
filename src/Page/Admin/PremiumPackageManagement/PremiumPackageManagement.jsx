@@ -518,9 +518,41 @@ export default function PremiumPackageManagement() {
                         </td>
                         <td>
                           {pkg.discount ? (
-                            <div className="discount-tag-active" onClick={() => openAssignDiscountModal(pkg)}>
-                              <Percent size={12} />
-                              <span>{pkg.discount.discountName} ({Math.round(pkg.discount.discountPercent * 100)}%)</span>
+                            <div className="discount-tag-active" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                              <span onClick={() => openAssignDiscountModal(pkg)} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}>
+                                <Percent size={12} />
+                                <span>{pkg.discount.discountName} ({Math.round(pkg.discount.discountPercent * 100)}%)</span>
+                              </span>
+                              <button
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  if (window.confirm(`Are you sure you want to remove discount from "${pkg.packageName}"?`)) {
+                                    try {
+                                      await adminService.removeDiscountFromPremium(pkg.premiumId);
+                                      showNotification("Discount removed successfully!", "success");
+                                      fetchData();
+                                    } catch (err) {
+                                      console.error(err);
+                                      showNotification("Failed to remove discount.", "error");
+                                    }
+                                  }
+                                }}
+                                style={{
+                                  background: 'none',
+                                  border: 'none',
+                                  color: '#ef4444',
+                                  cursor: 'pointer',
+                                  padding: '0 2px',
+                                  fontSize: '14px',
+                                  fontWeight: 'bold',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center'
+                                }}
+                                title="Remove discount"
+                              >
+                                &times;
+                              </button>
                             </div>
                           ) : (
                             <button
