@@ -39,6 +39,8 @@ export default function PaperController() {
     topicIds: [],
     authorIds: "", // Nhập chuỗi ID cách nhau bởi dấu phẩy
     keywords: "", // Nhập chuỗi từ khóa cách nhau bởi dấu phẩy
+    publicationType: "JOURNAL_ARTICLE",
+    apiSourceId: "",
   });
 
   useEffect(() => {
@@ -115,6 +117,8 @@ export default function PaperController() {
       topicIds: [],
       authorIds: "",
       keywords: "",
+      publicationType: "JOURNAL_ARTICLE",
+      apiSourceId: "",
     });
     setShowModal(true);
   };
@@ -136,6 +140,8 @@ export default function PaperController() {
       topicIds: paper.topics ? topicsList.filter(t => paper.topics.includes(t.topicName)).map(t => t.topicId) : [],
       authorIds: paper.authors ? paper.authors.map(a => a.authorId).join(", ") : "",
       keywords: paper.keywords ? paper.keywords.join(", ") : "",
+      publicationType: paper.publicationType || "JOURNAL_ARTICLE",
+      apiSourceId: paper.apiSourceId || "",
     });
     setShowModal(true);
   };
@@ -151,6 +157,7 @@ export default function PaperController() {
       ...form,
       journalId: form.journalId ? Number(form.journalId) : null,
       fieldId: form.fieldId ? Number(form.fieldId) : null,
+      apiSourceId: form.apiSourceId ? Number(form.apiSourceId) : null,
       authorIds: form.authorIds ? form.authorIds.split(",").map(id => Number(id.trim())).filter(id => !isNaN(id)) : [],
       keywords: form.keywords ? form.keywords.split(",").map(k => k.trim()).filter(Boolean) : [],
       topicIds: form.topicIds.map(Number),
@@ -205,7 +212,7 @@ export default function PaperController() {
           <Search size={18} />
           <input
             type="text"
-            placeholder="Search papers by title, DOI..."
+            placeholder="Search papers by Title, DOI, or Paper ID..."
             value={searchKeyword}
             onChange={(e) => {
               setSearchKeyword(e.target.value);
@@ -419,6 +426,35 @@ export default function PaperController() {
                       <span>{t.topicName}</span>
                     </label>
                   ))}
+                </div>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <label>Publication Type *</label>
+                  <select
+                    value={form.publicationType}
+                    onChange={e => setForm({ ...form, publicationType: e.target.value })}
+                    required
+                  >
+                    <option value="JOURNAL_ARTICLE">Journal Article</option>
+                    <option value="CONFERENCE_PAPER">Conference Paper</option>
+                    <option value="PREPRINT">Preprint</option>
+                    <option value="BOOK_CHAPTER">Book Chapter</option>
+                    <option value="REPOSITORY_ITEM">Repository Item</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>API Source</label>
+                  <select
+                    value={form.apiSourceId}
+                    onChange={e => setForm({ ...form, apiSourceId: e.target.value })}
+                  >
+                    <option value="">None / Manual</option>
+                    <option value="1">OpenAlex API</option>
+                    <option value="2">Other Source</option>
+                  </select>
                 </div>
               </div>
 

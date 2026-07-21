@@ -140,15 +140,7 @@ export default function Sidebar() {
 
       <div className="bottom-menu">
 
-        <div className="menu-item">
-          <HelpCircle size={18} />
-          <span>Help Center</span>
-        </div>
 
-        <div className="menu-item">
-          <Headset size={18} />
-          <span>Contact Support</span>
-        </div>
 
         <div className="menu-item logout-item" onClick={handleLogout}>
           <LogOut size={18} />

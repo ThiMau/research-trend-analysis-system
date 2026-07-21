@@ -218,7 +218,7 @@
 }
 
 .dir-pagination button {
-  background: white;
+  background-color: white !important;
   border: 1px solid #e2e8f0;
   padding: 8px 14px;
   border-radius: 6px;
@@ -227,21 +227,28 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  transition: background-color 0.2s;
+  color: #1f2937 !important;
+  font-weight: 550;
+  transition: all 0.2s;
 }
 
 .dir-pagination button:disabled {
-  opacity: 0.5;
+  opacity: 0.4 !important;
   cursor: not-allowed;
+  background-color: #f8fafc !important;
+  color: #94a3b8 !important;
 }
 
 .dir-pagination button:not(:disabled):hover {
-  background: #f1f5f9;
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
 }
 
 .dir-pagination span {
   font-size: 14px;
   color: #475569;
+  font-weight: 550;
 }
 
 .spin {

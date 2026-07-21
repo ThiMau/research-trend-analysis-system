@@ -140,7 +140,7 @@ export default function ReportManagement() {
                   <tr key={report.reportId || report.id || index}>
                     <td>{report.reportId || report.id || "-"}</td>
                     <td>{report.paperId || report.paper?.paperId || "-"}</td>
-                    <td>{report.reporterName || report.user?.fullName || report.userName || "Unknown"}</td>
+                    <td>{report.reporterEmail || "Unknown"}</td>
                     <td>{report.reason || report.description || report.reportType || "-"}</td>
                     <td>
                       <span className={`status ${getStatusClass(report.status)}`}>{getStatusLabel(report.status)}</span>

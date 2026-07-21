@@ -296,9 +296,6 @@ const PaperDetail = () => {
           <ArrowLeft size={16} /> Back to Search
         </div>
 
-        {paper.journalName && (
-          <span className="journal-badge">{paper.journalName}</span>
-        )}
 
         <h1>{paper.title}</h1>
 
@@ -420,17 +417,17 @@ const PaperDetail = () => {
                 )}
               </div>
 
-              {(paper.doi || paper.openAlexId) && (
+              {(paper.doi || paper.sourceUrl) && (
                 <div style={{ marginTop: '24px' }}>
                   <button 
                     className="premium-action-btn-orange"
                     style={{ width: 'auto', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                     onClick={() => {
-                      if (paper.doi) {
-                        window.open(`https://doi.org/${paper.doi}`, "_blank");
-                      } else {
-                        const cleanId = paper.openAlexId.replace(/.*\//, "");
-                        window.open(`https://openalex.org/works/${cleanId}`, "_blank");
+                      if (paper.doi && paper.doi !== "N/A" && paper.doi.trim() !== "") {
+                        const doiUrl = paper.doi.startsWith("http") ? paper.doi : `https://doi.org/${paper.doi}`;
+                        window.open(doiUrl, "_blank");
+                      } else if (paper.sourceUrl) {
+                        window.open(paper.sourceUrl, "_blank");
                       }
                     }}
                   >

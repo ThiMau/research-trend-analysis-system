@@ -103,7 +103,7 @@ export default function Dashboard() {
 
 				const userData = me?.result || me || null;
 				setUser(userData);
-				
+
 				const subData = sub?.result || null;
 				setSubscription(subData);
 
@@ -128,7 +128,7 @@ export default function Dashboard() {
 
 				const suggestedList = suggestedRes?.result?.content || suggestedRes?.result || [];
 				setSuggested(suggestedList);
-				
+
 				const totalDBPapers = systemStatsRes?.result?.totalPapers ?? systemStatsRes?.totalPapers ?? 0;
 				setTotalPapers(totalDBPapers);
 
@@ -158,7 +158,7 @@ export default function Dashboard() {
 
 				setLoading(false);
 
-				}
+			}
 
 		};
 

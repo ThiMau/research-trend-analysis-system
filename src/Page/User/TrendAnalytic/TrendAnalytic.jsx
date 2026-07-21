@@ -9,7 +9,7 @@ import { BookOpen, TrendingUp, ChevronLeft, ChevronRight, Loader } from "lucide-
 export default function TrendAnalytic() {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("charts"); // "charts" or "directory"
-  
+
   // Charts States
   const [filters, setFilters] = useState({});
   const [publicationTrend, setPublicationTrend] = useState([]);
@@ -106,13 +106,13 @@ export default function TrendAnalytic() {
       </div>
 
       <div className="trend-tabs">
-        <button 
+        <button
           className={`tab-btn ${activeTab === "charts" ? "active" : ""}`}
           onClick={() => setActiveTab("charts")}
         >
           <TrendingUp size={16} /> Charts & Trends
         </button>
-        <button 
+        <button
           className={`tab-btn ${activeTab === "directory" ? "active" : ""}`}
           onClick={() => setActiveTab("directory")}
         >
@@ -132,7 +132,7 @@ export default function TrendAnalytic() {
                 topKeywords={topKeywords}
                 topJournals={topJournals}
               />
-              
+
               <div className="topic-growth-section">
                 <h3>Topic Growth & Velocity Trends</h3>
                 <div className="topic-growth-grid">
@@ -140,8 +140,8 @@ export default function TrendAnalytic() {
                     <p className="no-data">No growth stats available.</p>
                   ) : (
                     topicTrends.map((topic) => (
-                      <div 
-                        key={topic.topicId} 
+                      <div
+                        key={topic.topicId}
                         className="topic-growth-card"
                         onClick={() => navigate(`/topics/${topic.topicId}`)}
                       >
@@ -151,7 +151,7 @@ export default function TrendAnalytic() {
                             {topic.trend === "UP" ? "▲" : "▼"} {topic.trend || "STABLE"}
                           </span>
                         </div>
-                        
+
                         <div className="growth-stats">
                           <div className="stat-item">
                             <span className="stat-val">{topic.currentPaperCount ?? topic.paperCount}</span>
@@ -180,7 +180,7 @@ export default function TrendAnalytic() {
         <div className="directory-container">
           {dirLoading && <div className="trend-loading"><Loader className="spin" /> Loading directory...</div>}
           {dirError && <div className="trend-error">{dirError}</div>}
-          
+
           {!dirLoading && !dirError && (
             <div className="directory-layout">
               {/* Left Column: All Journals */}
@@ -191,8 +191,8 @@ export default function TrendAnalytic() {
                     <p className="no-data">No journals found.</p>
                   ) : (
                     journals.map((journal) => (
-                      <div 
-                        key={journal.journalId} 
+                      <div
+                        key={journal.journalId}
                         className="journal-dir-card"
                         onClick={() => navigate(`/journals/${journal.journalId}`)}
                       >
@@ -211,14 +211,14 @@ export default function TrendAnalytic() {
 
                 {totalJournalPages > 1 && (
                   <div className="dir-pagination">
-                    <button 
+                    <button
                       disabled={journalPage === 0}
                       onClick={() => setJournalPage(p => p - 1)}
                     >
                       <ChevronLeft size={16} /> Previous
                     </button>
                     <span>Page {journalPage + 1} of {totalJournalPages}</span>
-                    <button 
+                    <button
                       disabled={journalPage >= totalJournalPages - 1}
                       onClick={() => setJournalPage(p => p + 1)}
                     >
@@ -236,8 +236,8 @@ export default function TrendAnalytic() {
                     <p className="no-data">No trending topics found.</p>
                   ) : (
                     trendingTopics.map((topic) => (
-                      <div 
-                        key={topic.topicId} 
+                      <div
+                        key={topic.topicId}
                         className="trending-topic-card"
                         onClick={() => navigate(`/topics/${topic.topicId}`)}
                       >

@@ -193,10 +193,6 @@ export default function Folder({ onFolderChange }) {
                                     <span>
                                         {folder.folderName}
                                     </span>
-
-                                    <span className="folder-total">
-                                        {folder.totalPapers ?? 0}
-                                    </span>
                                 </div>
 
                                 <button

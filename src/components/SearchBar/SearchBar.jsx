@@ -131,19 +131,31 @@ export default function SearchBar({ showInput = true }) {
                       <div
                         key={item.historyId}
                         className="history-list-item"
+                        style={{
+                          display: "flex",
+                          flexDirection: "row",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          width: "100%",
+                          boxSizing: "border-box"
+                        }}
                         onClick={() => {
                           setQuery(item.keyword);
                           performSearch(item.keyword);
                         }}
                       >
-                        <span className="history-text">{item.keyword}</span>
-                        <button
-                          type="button"
-                          className="history-delete-btn"
-                          onClick={(e) => handleDeleteHistory(e, item.historyId)}
+                        <span 
+                          className="history-text"
+                          style={{
+                            flex: 1,
+                            textAlign: "left",
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis"
+                          }}
                         >
-                          <X size={14} />
-                        </button>
+                          {item.keyword}
+                        </span>
                       </div>
                     ))}
                   </div>

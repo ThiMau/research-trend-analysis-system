@@ -70,17 +70,20 @@ body {
     border: 1px solid #d1d5db;
     border-radius: 8px;
     font-size: 15px;
-    color: #111827;
+    color: #1f2937 !important;
+    background-color: #ffffff !important;
     outline: none;
     text-align: left; /* Đảm bảo text luôn canh trái kể cả bị ảnh hưởng bởi index.css */
+    transition: all 0.2s ease-in-out;
 }
 
 .input-box input::placeholder {
-    color: #9ca3af;
+    color: #9ca3af !important;
 }
 
 .input-box input:focus {
     border-color: #062a5b;
+    box-shadow: 0 0 0 3px rgba(6, 42, 91, 0.15);
 }
 
 .input-icon {
