@@ -15,6 +15,7 @@ import {
   Mail,
   User,
   Plus,
+  Layers,
 } from "lucide-react";
 
 export default function SyncManagement() {
@@ -34,6 +35,8 @@ export default function SyncManagement() {
   const [togglingScheduler, setTogglingScheduler] = useState(false);
   const [triggering, setTriggering] = useState(false);
   const [triggeringAll, setTriggeringAll] = useState(false);
+  const [seedStatus, setSeedStatus] = useState(null);
+  const [seedingTopics, setSeedingTopics] = useState(false);
 
   // Notification state
   const [notification, setNotification] = useState(null);
@@ -46,6 +49,33 @@ export default function SyncManagement() {
       }
     } catch (err) {
       console.error("Failed to fetch scheduler status:", err);
+    }
+  };
+
+  const fetchSeedStatus = async () => {
+    try {
+      const response = await adminService.getTopicSeedStatus();
+      if (response && response.code === 1000) {
+        setSeedStatus(response.result);
+      }
+    } catch (err) {
+      console.error("Failed to fetch seed status:", err);
+    }
+  };
+
+  const handleSeedTopics = async () => {
+    try {
+      setSeedingTopics(true);
+      const response = await adminService.seedOfficialTopics();
+      if (response && response.code === 1000) {
+        showNotification("Topic taxonomy seeding triggered in background!", "success");
+        fetchSeedStatus();
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error seeding official topics.", "error");
+    } finally {
+      setSeedingTopics(false);
     }
   };
 
@@ -114,6 +144,9 @@ export default function SyncManagement() {
   useEffect(() => {
     fetchLogs(0);
     fetchSchedulerStatus();
+    fetchSeedStatus();
+    const interval = setInterval(fetchSeedStatus, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleTriggerSync = async (e) => {
@@ -218,6 +251,23 @@ export default function SyncManagement() {
               <span className="slider"></span>
             </label>
           </div>
+          <button 
+            className="refresh-btn seed-topics-btn" 
+            onClick={handleSeedTopics} 
+            disabled={seedingTopics || (seedStatus && seedStatus.officialTopicCount >= seedStatus.expectedTopicCount)}
+            title="Seed official OpenAlex topics taxonomy"
+          >
+            {seedingTopics ? (
+              <RefreshCw size={18} className="spinning" />
+            ) : (
+              <Layers size={18} />
+            )} Seed Official Topics
+          </button>
+          {seedStatus && (
+            <span className="seed-status-text" style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>
+              {seedStatus.officialTopicCount} / {seedStatus.expectedTopicCount} topics seeded {seedStatus.officialTopicCount < seedStatus.expectedTopicCount ? "(in progress...)" : "(completed)"}
+            </span>
+          )}
           <button className="refresh-btn" onClick={() => fetchLogs(currentPage)} disabled={loading}>
             <RefreshCw size={18} className={loading ? "spinning" : ""} /> Refresh Logs
           </button>

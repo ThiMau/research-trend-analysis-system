@@ -147,6 +147,16 @@ const adminService = {
     const response = await axiosClient.post(`/api/admin/sync/jobs/${jobId}/cancel`);
     return response.data;
   },
+
+  seedOfficialTopics: async () => {
+    const response = await axiosClient.post("/api/admin/sync/topics/seed");
+    return response.data;
+  },
+
+  getTopicSeedStatus: async () => {
+    const response = await axiosClient.get("/api/admin/sync/topics/seed/status");
+    return response.data;
+  },
 };
 
 export default adminService;

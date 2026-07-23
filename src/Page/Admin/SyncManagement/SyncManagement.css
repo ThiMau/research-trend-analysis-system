@@ -472,3 +472,41 @@ input:checked + .slider:before {
 body.dark-mode .form-date-input:focus {
   border-color: #c084fc;
 }
+
+.seed-topics-btn {
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  border-color: #cbd5e1 !important;
+}
+
+.seed-topics-btn:hover:not(:disabled) {
+  background-color: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+}
+
+body.dark-mode .seed-topics-btn {
+  background-color: #1e1e24 !important;
+  border-color: #3e404a !important;
+  color: #f3f4f6 !important;
+}
+
+body.dark-mode .seed-topics-btn:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: #64748b !important;
+}
+
+.seed-status-text {
+  background-color: rgba(245, 158, 11, 0.08);
+  color: #d97706;
+  border: 1px dashed rgba(245, 158, 11, 0.3);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+body.dark-mode .seed-status-text {
+  background-color: rgba(245, 158, 11, 0.04);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.15);
+}
