@@ -1,0 +1,472 @@
+.search-page {
+  flex: 1;
+  padding: 25px;
+  background: #f6f7fb;
+  min-height: 100vh;
+}
+
+/* SEARCH BAR */
+
+.search-top {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.search-box {
+  flex: 1;
+  height: 52px;
+  background: white;
+  border: 1px solid #d7dce5;
+  border-radius: 8px;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 0 18px;
+}
+
+.search-box svg {
+  color: #64748b;
+}
+
+.search-box input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  background: transparent;
+  color: #1e293b;
+}
+
+.search-btn {
+  width: 130px;
+  height: 52px;
+  border: none;
+  border-radius: 6px;
+
+  background: #0f2f66;
+  color: white;
+
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-btn:hover {
+  opacity: 0.9;
+}
+
+/* TAGS */
+
+.quick-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.quick-tags span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.quick-tags button {
+  border: 1px solid #cbd5e1;
+  background: white;
+
+  padding: 5px 12px;
+  border-radius: 20px;
+
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* RESULT */
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  margin-bottom: 15px;
+}
+
+.result-header h4 {
+  font-size: 12px;
+  color: #475569;
+  letter-spacing: 1px;
+}
+
+.sort-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  font-size: 13px;
+  color: #475569;
+}
+
+/* CARD */
+
+.paper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.paper-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  padding: 25px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+
+  transition: 0.2s;
+}
+
+.paper-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+.paper-content {
+  flex: 1;
+}
+
+.paper-date {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.paper-content h2 {
+  margin-top: 8px;
+  margin-bottom: 12px;
+
+  font-size: 28px;
+  line-height: 1.4;
+
+  color: #102a5c;
+}
+
+.paper-authors {
+  color: #475569;
+  margin-bottom: 15px;
+}
+
+.paper-journal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  color: #334155;
+  font-size: 14px;
+}
+
+.save-btn {
+  width: 70px;
+  height: 70px;
+
+  border: 1px solid #dbe1ea;
+  border-radius: 8px;
+
+  background: white;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  cursor: pointer;
+}
+
+.save-btn span {
+  font-size: 10px;
+}
+
+.save-btn.saved {
+  color: #0f2f66;
+}
+
+/* LOAD MORE */
+
+.load-more {
+  margin-top: 35px;
+  display: flex;
+  justify-content: center;
+}
+
+.load-more button {
+  width: 180px;
+  height: 42px;
+
+  border: 1px solid #dbe1ea;
+  border-radius: 8px;
+
+  background: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  cursor: pointer;
+}
+.filter-bar{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+.filter-bar select{
+    min-width:180px;
+    height:42px;
+
+    border:1px solid #dbe1ea;
+    border-radius:8px;
+
+    background:white;
+
+    padding:0 12px;
+
+    font-size:14px;
+}
+
+.filter-bar button{
+    height:42px;
+}
+
+/* PAGINATION - Edge Style (Sticky / Centered at bottom) */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  padding: 12px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  min-width: 34px;
+  height: 34px;
+  border: 1px solid #e2e8f0;
+  background-color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #334155;
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination button:hover:not(:disabled) {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f2f66;
+}
+
+.pagination button.active {
+  background-color: #0f2f66;
+  border-color: #0f2f66;
+  color: white;
+  font-weight: 600;
+}
+
+.pagination button:disabled {
+  background-color: #f8fafc;
+  border-color: #f1f5f9;
+  color: #cbd5e1;
+  cursor: not-allowed;
+}
+
+.pagination-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.sort-container {
+  position: relative;
+}
+
+.sort-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 6px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+  width: 120px;
+  overflow: hidden;
+}
+
+.sort-dropdown-item {
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  text-align: left;
+}
+
+.sort-dropdown-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sort-dropdown-item.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.search-wrapper-page {
+  position: relative;
+  flex: 1;
+  height: 52px; /* Đồng bộ chiều cao với nút Search */
+  display: flex;
+  flex-direction: column;
+}
+
+.search-history-dropdown-page {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  z-index: 1000;
+  padding: 8px 0;
+}
+
+.dropdown-title-page {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 4px 14px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.history-list-container-page {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.history-list-item-page {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  color: #334155 !important;
+  transition: all 0.15s ease !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+
+.history-list-item-page:hover {
+  background-color: #0f2f66 !important; /* Nền xanh đậm */
+  color: white !important; /* Chữ trắng */
+}
+
+.history-text-page {
+  flex: 1 !important;
+  min-width: 0 !important; /* Cho phép co rút đúng và text-overflow ellipsis hoạt động trong flexbox */
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  margin-right: 12px !important;
+  text-align: left !important;
+  display: inline-block !important;
+}
+
+.history-delete-btn-page {
+  background: none !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+  border-radius: 4px !important;
+  transition: all 0.15s ease !important;
+  flex-shrink: 0 !important; /* Ngăn nút delete X bị co về 0 khi chữ dài */
+  width: 24px !important;
+  height: 24px !important;
+  box-sizing: border-box !important;
+}
+
+.history-list-item-page:hover .history-delete-btn-page {
+  color: rgba(255, 255, 255, 0.8) !important; /* Chuyển icon X sang màu trắng trên nền xanh đậm */
+}
+
+.history-list-item-page:hover .history-delete-btn-page:hover {
+  color: #ef4444 !important;
+  background-color: rgba(255, 255, 255, 0.2) !important; /* Đổi nền khi hover riêng nút X */
+}
+
+.history-delete-btn-page:hover {
+  color: #ef4444 !important;
+  background-color: #fee2e2 !important;
+}
+
+/* Dark Mode Overrides */
+body.dark-mode .search-page {
+  background: #121212;
+}
+
+body.dark-mode .search-box {
+  background: #1e1e1e;
+  border-color: #444;
+}
+
+body.dark-mode .search-box input {
+  color: white;
+}
+
+body.dark-mode .search-btn {
+  background: #2563eb;
+}
+
+body.dark-mode .quick-tags button {
+  background: #1e1e1e;
+  border-color: #444;
+  color: #9ca3af;
+}
+
+body.dark-mode .quick-tags button:hover {
+  background: #2a2a2a;
+}

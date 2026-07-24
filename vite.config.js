@@ -1,29 +1,47 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-
 export default defineConfig({
-
-  plugins: [
-    react()
-  ],
-
-
+  plugins: [react()],
   server: {
+    port: 3000,
     proxy: {
-
-      "/api": {
-
-        target: "http://localhost:8080",
-
+      '/api': {
+        target: 'http://localhost:8080',
         changeOrigin: true,
-
-        rewrite: (path) =>
-          path.replace(/^\/api/, "")
-
+      },
+      '/auth': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/users': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/bookmarks': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/follow': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/premiums': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/invoices': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/payments': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/reports': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
       }
-
     }
   }
-
 })

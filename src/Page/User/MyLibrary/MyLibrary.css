@@ -1,0 +1,114 @@
+.library-page {
+  padding: 24px;
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+.library-content {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.library-main {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+}
+
+.library-header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 24px;
+}
+
+.library-header p {
+  margin-top: 6px;
+  color: #64748b;
+}
+
+.library-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.library-table th {
+  text-align: left;
+  background: #f8fafc;
+  padding: 14px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.library-table td {
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+.library-table h4 {
+  margin: 0 0 8px;
+  color: #0f172a;
+}
+
+.library-table p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.library-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.library-empty {
+  text-align: center;
+  padding: 40px;
+  color: #64748b;
+}
+
+.library-actions-cell {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.library-edit-btn,
+.library-remove-btn {
+  flex: 1;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+  min-width: 90px;
+}
+
+.library-edit-btn {
+  background: #2563eb;
+  color: white;
+}
+
+.library-edit-btn:hover {
+  background: #1d4ed8;
+}
+
+.library-remove-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.library-remove-btn:hover {
+  background: #dc2626;
+}

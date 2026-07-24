@@ -1,0 +1,39 @@
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.filter-bar select {
+    min-width: 180px;
+    height: 42px;
+    border: 1px solid #dbe1ea;
+    border-radius: 8px;
+    padding: 0 14px;
+    background: #fff;
+    color: #17396c;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filter-bar select:hover {
+    border-color: #1f6feb;
+}
+
+.filter-bar select:focus {
+    outline: none;
+    border-color: #1f6feb;
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, .15);
+}
+
+@media (max-width: 900px) {
+    .filter-bar {
+        flex-direction: column;
+    }
+
+    .filter-bar select {
+        width: 100%;
+    }
+}

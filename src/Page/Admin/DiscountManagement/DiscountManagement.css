@@ -1,0 +1,15 @@
+.discount-management-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.text-purple {
+  color: #9333ea !important;
+}
+
+body.dark-mode .text-purple {
+  color: #c084fc !important;
+}
+
+/* Specific button placements or overrides can be placed here */
