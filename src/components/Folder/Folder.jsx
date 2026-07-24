@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import bookmarkService from "../../Services/bookmarkService";
 import CreateFolder from "./CreateFolder";
 import FolderMenu from "./FolderMenu";
+import LibraryDialog from "./LibraryDialog";
 import "./Folder.css";
 
 export default function Folder({ onFolderChange }) {
@@ -10,6 +11,14 @@ export default function Folder({ onFolderChange }) {
     const [selectedFolder, setSelectedFolder] = useState(null);
     const [showCreate, setShowCreate] = useState(false);
     const [menuFolder, setMenuFolder] = useState(null);
+    const [dialogConfig, setDialogConfig] = useState({
+        open: false,
+        title: "",
+        message: "",
+        type: "confirm",
+        defaultValue: "",
+        onConfirm: () => {}
+    });
 
     useEffect(() => {
         loadFolders();
@@ -29,6 +38,49 @@ export default function Folder({ onFolderChange }) {
             document.removeEventListener("click", handleOutsideClick);
         };
     }, [menuFolder]);
+
+    const handleRenameClick = (folder) => {
+        setMenuFolder(null);
+        setDialogConfig({
+            open: true,
+            title: "Rename Folder",
+            message: `Enter a new name for "${folder.folderName}":`,
+            type: "prompt",
+            defaultValue: folder.folderName,
+            onConfirm: async (newName) => {
+                if (!newName || !newName.trim()) return;
+                try {
+                    await bookmarkService.updateFolder(folder.folderId, newName.trim());
+                    await loadFolders();
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to rename folder");
+                }
+                setDialogConfig(prev => ({ ...prev, open: false }));
+            }
+        });
+    };
+
+    const handleDeleteClick = (folder) => {
+        setMenuFolder(null);
+        setDialogConfig({
+            open: true,
+            title: "Delete Folder",
+            message: `Are you sure you want to delete the folder "${folder.folderName}"?`,
+            type: "confirm",
+            defaultValue: "",
+            onConfirm: async () => {
+                try {
+                    await bookmarkService.deleteFolder(folder.folderId);
+                    await loadFolders();
+                } catch (err) {
+                    console.error(err);
+                    alert("Failed to delete folder");
+                }
+                setDialogConfig(prev => ({ ...prev, open: false }));
+            }
+        });
+    };
 
     const loadFolders = async () => {
         try {
@@ -141,10 +193,6 @@ export default function Folder({ onFolderChange }) {
                                     <span>
                                         {folder.folderName}
                                     </span>
-
-                                    <span className="folder-total">
-                                        {folder.totalPapers ?? 0}
-                                    </span>
                                 </div>
 
                                 <button
@@ -162,7 +210,8 @@ export default function Folder({ onFolderChange }) {
                                     menuFolder?.folderId === folder.folderId &&
                                     <FolderMenu
                                         folder={folder}
-                                        reload={loadFolders}
+                                        onRename={handleRenameClick}
+                                        onDelete={handleDeleteClick}
                                     />
                                 }
                             </div>
@@ -177,6 +226,16 @@ export default function Folder({ onFolderChange }) {
                     onCreated={afterCreate}
                 />
             }
+
+            <LibraryDialog
+                open={dialogConfig.open}
+                title={dialogConfig.title}
+                message={dialogConfig.message}
+                type={dialogConfig.type}
+                defaultValue={dialogConfig.defaultValue}
+                onClose={() => setDialogConfig(prev => ({ ...prev, open: false }))}
+                onConfirm={dialogConfig.onConfirm}
+            />
         </div>
     )
 

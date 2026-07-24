@@ -49,12 +49,13 @@ export default function SaveToFolder({ paperId, close }) {
         if (!selectedFolder)
             return;
         try {
-            await bookmarkService.addPaperToFolder(selectedFolder.folderId, paperId, note);
+            await bookmarkService.addPaperToFolder(selectedFolder.folderId, Number(paperId), note);
             alert("Saved successfully");
             close();
         } catch (err) {
-            console.log(err);
-            alert("Save failed");
+            console.error("Save to folder failed details:", err.response?.data || err);
+            const serverMsg = err.response?.data?.message || err.response?.data || "";
+            alert("Save failed: " + (serverMsg ? (typeof serverMsg === 'object' ? JSON.stringify(serverMsg) : serverMsg) : "Unknown error"));
         }
     };
 

@@ -15,6 +15,7 @@ import {
   Mail,
   User,
   Plus,
+  Layers,
 } from "lucide-react";
 
 export default function SyncManagement() {
@@ -28,10 +29,94 @@ export default function SyncManagement() {
   // Trigger form state
   const [sourceId, setSourceId] = useState("1");
   const [query, setQuery] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [schedulerEnabled, setSchedulerEnabled] = useState(true);
+  const [togglingScheduler, setTogglingScheduler] = useState(false);
   const [triggering, setTriggering] = useState(false);
+  const [triggeringAll, setTriggeringAll] = useState(false);
+  const [seedStatus, setSeedStatus] = useState(null);
+  const [seedingTopics, setSeedingTopics] = useState(false);
 
   // Notification state
   const [notification, setNotification] = useState(null);
+
+  const fetchSchedulerStatus = async () => {
+    try {
+      const response = await adminService.getSchedulerStatus();
+      if (response && response.code === 1000) {
+        setSchedulerEnabled(response.result);
+      }
+    } catch (err) {
+      console.error("Failed to fetch scheduler status:", err);
+    }
+  };
+
+  const fetchSeedStatus = async () => {
+    try {
+      const response = await adminService.getTopicSeedStatus();
+      if (response && response.code === 1000) {
+        setSeedStatus(response.result);
+      }
+    } catch (err) {
+      console.error("Failed to fetch seed status:", err);
+    }
+  };
+
+  const handleSeedTopics = async () => {
+    try {
+      setSeedingTopics(true);
+      const response = await adminService.seedOfficialTopics();
+      if (response && response.code === 1000) {
+        showNotification("Topic taxonomy seeding triggered in background!", "success");
+        fetchSeedStatus();
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error seeding official topics.", "error");
+    } finally {
+      setSeedingTopics(false);
+    }
+  };
+
+  const handleToggleScheduler = async () => {
+    try {
+      setTogglingScheduler(true);
+      const nextState = !schedulerEnabled;
+      const response = await adminService.toggleScheduler(nextState);
+      if (response && response.code === 1000) {
+        setSchedulerEnabled(response.result);
+        showNotification(`Background scheduler turned ${response.result ? "ON" : "OFF"} successfully!`, "success");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error toggling background scheduler.", "error");
+    } finally {
+      setTogglingScheduler(false);
+    }
+  };
+
+  const handleTriggerSyncAll = async () => {
+    try {
+      setTriggeringAll(true);
+      const response = await adminService.triggerSyncAll(
+        Number(sourceId),
+        fromDate || null,
+        toDate || null
+      );
+      if (response.code === 1000 || response.code === 0) {
+        showNotification(response.message || "All-data sync job triggered successfully!", "success");
+        fetchLogs(0); // Refresh logs
+      } else {
+        showNotification(response.message || "Failed to trigger sync-all job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification(err.response?.data?.message || "Error triggering all-data synchronization.", "error");
+    } finally {
+      setTriggeringAll(false);
+    }
+  };
 
   const showNotification = (message, type = "success") => {
     setNotification({ message, type });
@@ -58,6 +143,10 @@ export default function SyncManagement() {
 
   useEffect(() => {
     fetchLogs(0);
+    fetchSchedulerStatus();
+    fetchSeedStatus();
+    const interval = setInterval(fetchSeedStatus, 5000);
+    return () => clearInterval(interval);
   }, []);
 
   const handleTriggerSync = async (e) => {
@@ -69,7 +158,12 @@ export default function SyncManagement() {
 
     try {
       setTriggering(true);
-      const response = await adminService.triggerSync(Number(sourceId), query.trim());
+      const response = await adminService.triggerSync(
+        Number(sourceId),
+        query.trim(),
+        fromDate || null,
+        toDate || null
+      );
       if (response.code === 1000 || response.code === 0) {
         showNotification(response.message || "Sync job triggered successfully!", "success");
         setQuery(""); // Clear query input
@@ -103,6 +197,24 @@ export default function SyncManagement() {
     }
   };
 
+  const handleCancelJob = async (jobId) => {
+    try {
+      setLoading(true);
+      const response = await adminService.cancelSyncJob(jobId);
+      if (response.code === 1000 || response.code === 0) {
+        showNotification("Sync job cancelled successfully!", "success");
+        fetchLogs(currentPage);
+      } else {
+        showNotification(response.message || "Failed to cancel sync job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error cancelling sync job.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getStatusIcon = (status) => {
     switch (status?.toUpperCase()) {
       case "COMPLETED":
@@ -126,9 +238,40 @@ export default function SyncManagement() {
           <h1>Data Synchronization</h1>
           <p>Import and sync academic paper metadata from OpenAlex API based on topics and search terms.</p>
         </div>
-        <button className="refresh-btn" onClick={() => fetchLogs(currentPage)} disabled={loading}>
-          <RefreshCw size={18} className={loading ? "spinning" : ""} /> Refresh Logs
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <div className="scheduler-toggle-container">
+            <span className="scheduler-label">Background Sync:</span>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={schedulerEnabled}
+                disabled={togglingScheduler}
+                onChange={handleToggleScheduler}
+              />
+              <span className="slider"></span>
+            </label>
+          </div>
+          <button 
+            className="refresh-btn seed-topics-btn" 
+            onClick={handleSeedTopics} 
+            disabled={seedingTopics || (seedStatus && seedStatus.officialTopicCount >= seedStatus.expectedTopicCount)}
+            title="Seed official OpenAlex topics taxonomy"
+          >
+            {seedingTopics ? (
+              <RefreshCw size={18} className="spinning" />
+            ) : (
+              <Layers size={18} />
+            )} Seed Official Topics
+          </button>
+          {seedStatus && (
+            <span className="seed-status-text" style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>
+              {seedStatus.officialTopicCount} / {seedStatus.expectedTopicCount} topics seeded {seedStatus.officialTopicCount < seedStatus.expectedTopicCount ? "(in progress...)" : "(completed)"}
+            </span>
+          )}
+          <button className="refresh-btn" onClick={() => fetchLogs(currentPage)} disabled={loading}>
+            <RefreshCw size={18} className={loading ? "spinning" : ""} /> Refresh Logs
+          </button>
+        </div>
       </div>
 
       {/* Notifications Banner */}
@@ -180,19 +323,64 @@ export default function SyncManagement() {
               </p>
             </div>
 
-            <button type="submit" className="submit-trigger-btn" disabled={triggering}>
-              {triggering ? (
-                <>
-                  <RefreshCw size={16} className="spinning" />
-                  <span>Triggering Job...</span>
-                </>
-              ) : (
-                <>
-                  <Play size={16} />
-                  <span>Start Synchronization</span>
-                </>
-              )}
-            </button>
+            <div className="date-range-group">
+              <div className="form-group">
+                <label htmlFor="fromDate">From Date</label>
+                <input
+                  type="date"
+                  id="fromDate"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  className="form-date-input"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="toDate">To Date</label>
+                <input
+                  type="date"
+                  id="toDate"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  className="form-date-input"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', marginTop: '12px' }}>
+              <button type="submit" className="submit-trigger-btn" style={{ flex: 1 }} disabled={triggering || triggeringAll}>
+                {triggering ? (
+                  <>
+                    <RefreshCw size={16} className="spinning" />
+                    <span>Triggering...</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={16} />
+                    <span>Sync (Query)</span>
+                  </>
+                )}
+              </button>
+              
+              <button 
+                type="button" 
+                className="submit-trigger-btn sync-all-btn" 
+                style={{ flex: 1, backgroundColor: '#10b981' }} 
+                onClick={handleTriggerSyncAll}
+                disabled={triggering || triggeringAll}
+              >
+                {triggeringAll ? (
+                  <>
+                    <RefreshCw size={16} className="spinning" />
+                    <span>Triggering All...</span>
+                  </>
+                ) : (
+                  <>
+                    <Database size={16} />
+                    <span>Sync All (Range)</span>
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </div>
 
@@ -282,18 +470,27 @@ export default function SyncManagement() {
                           <td>{formatDate(job.startedAt)}</td>
                           <td>{formatDate(job.finishedAt)}</td>
                           <td>
-                            {isFailed ? (
-                              <button
-                                className="action-btn retry-btn-sm"
-                                onClick={() => handleRetryJob(job.syncJobId)}
-                                title="Retry synchronization job"
-                              >
-                                <RefreshCw size={12} /> Retry
-                              </button>
-                            ) : (
-                              <span className="no-actions">-</span>
-                            )}
-                          </td>
+                             {job.status?.toUpperCase() === "RUNNING" || job.status?.toUpperCase() === "PROCESSING" ? (
+                               <button
+                                 className="action-btn retry-btn-sm"
+                                 style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.2)' }}
+                                 onClick={() => handleCancelJob(job.syncJobId)}
+                                 title="Cancel running job"
+                               >
+                                 <XCircle size={12} /> Cancel
+                               </button>
+                             ) : isFailed ? (
+                               <button
+                                 className="action-btn retry-btn-sm"
+                                 onClick={() => handleRetryJob(job.syncJobId)}
+                                 title="Retry synchronization job"
+                               >
+                                 <RefreshCw size={12} /> Retry
+                               </button>
+                             ) : (
+                               <span className="no-actions">-</span>
+                             )}
+                           </td>
                         </tr>
                       );
                     })}

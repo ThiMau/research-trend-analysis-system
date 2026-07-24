@@ -7,6 +7,8 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
 }
 
 .user-management-header {
@@ -23,9 +25,10 @@
 }
 
 .user-management-header p {
-  color: var(--text);
+  color: #475569;
   font-size: 14px;
   margin: 0;
+  font-weight: 500;
 }
 
 /* Stats Cards */
@@ -69,8 +72,8 @@
 .stat-info h3 {
   margin: 0;
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
+  font-weight: 600;
+  color: #475569;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -171,11 +174,11 @@
 }
 
 .user-table th {
-  background: #f8fafc;
+  background: #f1f5f9;
   padding: 16px 20px;
-  font-weight: 600;
-  color: #183b72;
-  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 2px solid var(--border);
 }
 
 body.dark-mode .user-table th {
@@ -186,7 +189,8 @@ body.dark-mode .user-table th {
 .user-table td {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
-  color: var(--text-h);
+  color: #0f172a;
+  font-weight: 600;
   vertical-align: middle;
 }
 
@@ -332,7 +336,10 @@ body.dark-mode .user-table tr:hover {
   max-width: 400px;
   padding: 24px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-  animation: scaleUp 0.2s ease-out;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+  transform: translateY(15px);
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .modal-header {
@@ -415,7 +422,6 @@ body.dark-mode .modal-btn.cancel:hover {
   to { opacity: 1; }
 }
 
-@keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+@keyframes slideIn {
+  to { transform: translateY(0); }
 }

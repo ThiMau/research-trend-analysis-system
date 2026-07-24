@@ -42,6 +42,7 @@ const normalizeHistoryItem = (report, index) => {
     reportType: report.reportType || report.reason || "Other",
     description: report.description || report.reason || "",
     status,
+    adminResponse: report.adminResponse || report.feedback || "",
     date: rawDate
       ? new Date(rawDate).toLocaleDateString(undefined, { month: "short", day: "2-digit", year: "numeric" })
       : new Date().toLocaleDateString(undefined, { month: "short", day: "2-digit", year: "numeric" }),
@@ -120,10 +121,10 @@ export default function ReportPage() {
         const response = await userService.getMyReports();
         const list = parseReportList(response);
         const mapped = list.map(normalizeHistoryItem);
-        setHistory(mapped.length > 0 ? mapped : getFallbackHistory());
+        setHistory(mapped);
       } catch (err) {
         console.error("Failed to load reports history", err);
-        setHistory(getFallbackHistory());
+        setHistory([]);
       } finally {
         setHistoryLoading(false);
       }
@@ -164,6 +165,7 @@ export default function ReportPage() {
       setReportType("");
       setDescription("");
       setNotice("Report submitted successfully.");
+      setPaper(null); // Hide form after successful submission
     } catch (err) {
       console.error(err);
       setHistory(optimisticHistory);
@@ -177,43 +179,50 @@ export default function ReportPage() {
     <div className="report-page">
       <h2>Report Paper</h2>
 
-      <div className="paper-summary">
-        <h3>{paper?.title || "No paper selected"}</h3>
-
-        <p>
-          {paper?.journalName || ""}
-          {paper?.publicationYear && ` • ${paper.publicationYear}`}
-        </p>
-      </div>
-
-      <div className="report-form-card">
-        <div className="report-header">Current Report Details</div>
-        <div className="report-body">
-          <div className="report-issues-label">REPORT ISSUES</div>
-          <div className="paper-title">{paper?.title || "(No paper specified)"}</div>
-
-          <label>REPORT TYPE</label>
-          <select value={reportType} onChange={(e) => setReportType(e.target.value)}>
-            <option value="">Select report type...</option>
-            <option value="Metadata Mismatch">Metadata Mismatch</option>
-            <option value="Broken hyperlinks">Broken hyperlinks</option>
-            <option value="Author Ambiguity">Author Ambiguity</option>
-            <option value="Redundant Entries">Redundant Entries</option>
-            <option value="Other">Other</option>
-          </select>
-
-          <label>Report Details</label>
-          <textarea placeholder="Enter report details here..." value={description} onChange={(e) => setDescription(e.target.value)} />
-
-          {notice && <div className="success">{notice}</div>}
-          {error && <div className="error">{error}</div>}
-
-          <div className="actions">
-            <button className="btn-cancel" onClick={() => navigate(-1)} disabled={loading}>Cancel</button>
-            <button className="btn-submit" onClick={submitReport} disabled={loading || !reportType}>Report</button>
+      {paper ? (
+        <>
+          <div className="paper-summary">
+            <h3>{paper.title || "No paper selected"}</h3>
+            <p>
+              {paper.journalName || ""}
+              {paper.publicationYear && ` • ${paper.publicationYear}`}
+            </p>
           </div>
+
+          <div className="report-form-card">
+            <div className="report-header">Current Report Details</div>
+            <div className="report-body">
+              <div className="report-issues-label">REPORT ISSUES</div>
+              <div className="paper-title">{paper.title || "(No paper specified)"}</div>
+
+              <label>REPORT TYPE</label>
+              <select value={reportType} onChange={(e) => setReportType(e.target.value)}>
+                <option value="">Select report type...</option>
+                <option value="Metadata Mismatch">Metadata Mismatch</option>
+                <option value="Broken hyperlinks">Broken hyperlinks</option>
+                <option value="Author Ambiguity">Author Ambiguity</option>
+                <option value="Redundant Entries">Redundant Entries</option>
+                <option value="Other">Other</option>
+              </select>
+
+              <label>Report Details</label>
+              <textarea placeholder="Enter report details here..." value={description} onChange={(e) => setDescription(e.target.value)} />
+
+              <div className="actions">
+                <button className="btn-cancel" onClick={() => navigate(-1)} disabled={loading}>Cancel</button>
+                <button className="btn-submit" onClick={submitReport} disabled={loading || !reportType}>Report</button>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div style={{ marginBottom: "20px", color: "#64748b", fontSize: "14px" }}>
+          To submit a report, please click the "Report Paper" button directly from a paper's details page.
         </div>
-      </div>
+      )}
+
+      {notice && <div className="success" style={{ marginBottom: "20px" }}>{notice}</div>}
+      {error && <div className="error" style={{ marginBottom: "20px" }}>{error}</div>}
 
       <div className="history-section">
         <h3>Report History</h3>
@@ -230,6 +239,7 @@ export default function ReportPage() {
                   <th>REPORT TYPE</th>
                   <th>STATUS</th>
                   <th>DATE</th>
+                  <th>ADMIN RESPONSE</th>
                 </tr>
               </thead>
               <tbody>
@@ -239,6 +249,15 @@ export default function ReportPage() {
                     <td>{h.reportType}</td>
                     <td><span className={`status ${h.status === "resolved" ? "resolved" : "pending"}`}>{h.status}</span></td>
                     <td>{h.date}</td>
+                    <td>
+                      {h.adminResponse ? (
+                        <span className="admin-response-highlight" style={{ color: '#1a73e8', fontWeight: '500' }}>
+                          {h.adminResponse}
+                        </span>
+                      ) : (
+                        ""
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -498,3 +498,51 @@
   gap: 15px;
   border-radius: 20px;
 }
+
+/* Interactive Graph Edges (Relationship Connections) */
+.interactive-edge {
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Make hit area wider for easier clicking */
+.interactive-edge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 18px;
+  height: 100%;
+  background: transparent;
+}
+
+.interactive-edge:hover {
+  background-color: #ff6d00 !important;
+  box-shadow: 0 0 10px #ff6d00, 0 0 20px rgba(255, 109, 0, 0.5);
+}
+
+.edge-link-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: #ff6d00;
+  color: white;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(255, 109, 0, 0.4);
+  pointer-events: none;
+}
+
+.interactive-edge:hover .edge-link-icon {
+  transform: translate(-50%, -50%) scale(1);
+}
+

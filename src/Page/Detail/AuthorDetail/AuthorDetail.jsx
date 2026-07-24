@@ -52,24 +52,17 @@ item.authorId===Number(authorId)
 );
 
 }catch{}
-      // fetch papers
+      // fetch papers by author name directly from backend
       const papersRes =
         await userService.getPapers({
+          author: authorData.fullName,
           size: 100,
         });
 
-      const allPapers =
-        papersRes?.result?.content ||
-        papersRes?.content || [];
-
       const authorPapers =
-        allPapers.filter((paper) =>
-          paper.authors?.some(
-            (a) =>
-              a.authorId ===
-              Number(authorId)
-          )
-        );
+        papersRes?.result?.content ||
+        papersRes?.result ||
+        papersRes?.content || [];
 
       setPapers(authorPapers);
     } catch (err) {

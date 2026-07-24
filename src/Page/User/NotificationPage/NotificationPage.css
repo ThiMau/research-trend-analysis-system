@@ -1,7 +1,10 @@
 .notification-page {
-  padding: 30px;
-  max-width: 1000px;
-  margin: 0 auto;
+  padding: 0;
+  max-width: 100%;
+  margin: 24px 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .notification-page-header {

@@ -1,10 +1,12 @@
 import "./Chart.css";
+import { useNavigate } from "react-router-dom";
 
 export default function Chart({
     publicationTrend = [],
     topKeywords = [],
     topJournals = []
 }) {
+    const navigate = useNavigate();
     // Số năm tối đa hiển thị trên biểu đồ
     const MAX_PUBLICATION_YEARS = 18;
 
@@ -80,7 +82,12 @@ export default function Chart({
                 <h2>Top Publishing Journals</h2>
 
                 {topJournals.map(item => (
-                    <div key={item.journalName} className="horizontal-row">
+                    <div 
+                        key={item.journalName} 
+                        className="horizontal-row clickable-row"
+                        onClick={() => item.journalId && navigate(`/journals/${item.journalId}`)}
+                        style={{ cursor: item.journalId ? "pointer" : "default" }}
+                    >
                         <div className="label">
                             {item.journalName}
                         </div>

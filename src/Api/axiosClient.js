@@ -14,7 +14,7 @@ axiosClient.interceptors.request.use(
         "token"
       );
 
-    if (token) {
+    if (token && !config.url.startsWith("/auth/")) {
       config.headers.Authorization =
         `Bearer ${token}`;
     }
@@ -29,14 +29,11 @@ axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    if (status === 401 || status === 403) {
+    if (status === 401) {
         localStorage.clear();
         sessionStorage.clear();
 
-        const message =
-          status === 401
-            ? "Session expired. Please log in again."
-            : "Access denied. Please log in again.";
+        const message = "Session expired. Please log in again.";
 
         const params = new URLSearchParams({ message });
         // Use replace to avoid leaving protected pages in history

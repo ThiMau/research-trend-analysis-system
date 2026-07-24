@@ -27,21 +27,18 @@
 
     padding:30px;
 
-    animation:popup .25s ease;
+    backface-visibility: hidden;
+    -webkit-font-smoothing: subpixel-antialiased;
+    transform: translateY(15px);
+    opacity: 0;
+    animation:slideInModal .25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes popup{
-
-    from{
-
-        transform:scale(.8);
-        opacity:0;
-
-    }
+@keyframes slideInModal{
 
     to{
 
-        transform:scale(1);
+        transform:translateY(0);
         opacity:1;
 
     }

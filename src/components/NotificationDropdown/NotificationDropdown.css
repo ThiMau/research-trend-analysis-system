@@ -5,16 +5,24 @@
 .notification-btn {
   position: relative;
   background: transparent;
-  border: none;
+  border: 1.5px solid transparent;
+  box-sizing: border-box;
   cursor: pointer;
-  color: #183b72;
+  color: #64748b;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  padding: 0;
 }
 
 .notification-btn:hover {
-  opacity: 0.8;
+  background-color: #f1f5f9;
+  color: #2563eb;
+  border-color: #2563eb;
 }
 
 .notification-dot {

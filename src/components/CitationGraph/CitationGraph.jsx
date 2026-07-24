@@ -16,6 +16,11 @@ const CitationGraph = ({ paperId, onClose }) => {
   const [previewLoading, setPreviewLoading] = useState(false);
   const hoverTimeout = useRef(null);
 
+  // Relationship modal states
+  const [showRelationshipModal, setShowRelationshipModal] = useState(false);
+  const [relationshipData, setRelationshipData] = useState(null);
+  const [relationLoading, setRelationLoading] = useState(false);
+
   useEffect(() => {
     fetchGraph();
     return () => {
@@ -159,6 +164,34 @@ const CitationGraph = ({ paperId, onClose }) => {
     }
   };
 
+  const formatPercent = (val) => {
+    if (val === undefined || val === null || isNaN(val)) return "0%";
+    if (val > 0 && val <= 1.0) {
+      return `${Math.round(val * 100)}%`;
+    }
+    return `${Math.round(val)}%`;
+  };
+
+  const handleEdgeClick = async (referenceOpenAlexId) => {
+    if (!referenceOpenAlexId) return;
+    const cleanRefId = referenceOpenAlexId.replace(/.*\//, "");
+    setShowRelationshipModal(true);
+    setRelationLoading(true);
+    setRelationshipData(null);
+    try {
+      const res = await userService.getRelationship(paperId, cleanRefId);
+      setRelationshipData(res?.result || res);
+    } catch (err) {
+      console.error("Failed to fetch paper relationship details", err);
+      setRelationshipData({
+        error: true,
+        message: "Failed to calculate academic relationship."
+      });
+    } finally {
+      setRelationLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="citation-graph-overlay">
@@ -263,7 +296,13 @@ const CitationGraph = ({ paperId, onClose }) => {
                       <div className="sub-papers-level">
                         {group.papers.map((p, pIdx) => (
                           <div key={p.openAlexId || pIdx} className="sub-paper-wrapper">
-                            <div className="connector-vertical-micro"></div>
+                            <div 
+                              className="connector-vertical-micro interactive-edge"
+                              onClick={() => handleEdgeClick(p.openAlexId)}
+                              title="Click edge to analyze relationship with center paper"
+                            >
+                              <span className="edge-link-icon">🔗</span>
+                            </div>
                             <div 
                               className="graph-node node-paper"
                               onMouseEnter={(e) => handleMouseEnter(e, "paper", p.openAlexId)}
@@ -377,6 +416,80 @@ const CitationGraph = ({ paperId, onClose }) => {
             {!previewLoading && (!previewData || previewData.error) && (
               <div className="tooltip-error">Failed to load preview details</div>
             )}
+          </div>
+        )}
+
+        {/* RELATIONSHIP MODAL */}
+        {showRelationshipModal && (
+          <div className="premium-detail-modal-overlay" onClick={() => setShowRelationshipModal(false)}>
+            <div className="premium-detail-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="premium-modal-header">
+                <h3>👑 Academic Relationship Analysis</h3>
+                <button className="premium-modal-close-btn" onClick={() => setShowRelationshipModal(false)}>&times;</button>
+              </div>
+              <div className="premium-modal-body">
+                {relationLoading ? (
+                  <div style={{ textAlign: 'center', padding: '30px' }}>
+                    <div className="spinner" style={{ margin: '0 auto 12px auto' }}></div>
+                    <p style={{ color: '#ff6d00', fontWeight: '600' }}>Analyzing relationship strength...</p>
+                  </div>
+                ) : relationshipData ? (
+                  relationshipData.error ? (
+                    <div style={{ color: '#d84315', textAlign: 'center', padding: '20px 0' }}>
+                      {relationshipData.message}
+                    </div>
+                  ) : (
+                    <div className="preview-grid" style={{ color: '#1e293b' }}>
+                      <div className="preview-row" style={{ background: '#fff8f5', padding: '10px', borderRadius: '8px', border: '1px solid #ffe0b2' }}>
+                        <span className="preview-label" style={{ color: '#e65100', fontWeight: '700' }}>Relationship Score</span>
+                        <span className="preview-value" style={{ color: '#ff6d00', fontSize: '18px', fontWeight: '800' }}>
+                          {formatPercent(relationshipData.score)}
+                        </span>
+                      </div>
+                      <div className="preview-row">
+                        <span className="preview-label">Relationship Class</span>
+                        <span className="preview-value" style={{ textTransform: 'capitalize' }}>{relationshipData.relationship || "N/A"}</span>
+                      </div>
+                      <div className="preview-row">
+                        <span className="preview-label">Relationship Role</span>
+                        <span className="preview-value">{relationshipData.relationshipRole || "N/A"}</span>
+                      </div>
+                      <div style={{ margin: '8px 0', fontSize: '13px', color: '#475569', background: '#f8fafc', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #ff9800', textAlign: 'left' }}>
+                        <strong>Description:</strong> {relationshipData.relationshipDescription || "No description available."}
+                      </div>
+                      
+                      {relationshipData.similarity && (
+                        <div style={{ marginTop: '10px', textAlign: 'left' }}>
+                          <label style={{ fontWeight: '600', color: '#374151', fontSize: '13px', display: 'block', marginBottom: '8px' }}>Similarity Breakdown</label>
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                            <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>Topics</span>
+                              <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.topicSimilarity)}</span>
+                            </div>
+                            <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>Concepts</span>
+                              <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.conceptSimilarity)}</span>
+                            </div>
+                            <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>Keywords</span>
+                              <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.keywordSimilarity)}</span>
+                            </div>
+                            <div style={{ padding: '6px 10px', background: '#fafafa', borderRadius: '6px', fontSize: '12px', display: 'flex', justifyContent: 'space-between' }}>
+                              <span style={{ color: '#64748b' }}>Authors</span>
+                              <span style={{ fontWeight: '600' }}>{formatPercent(relationshipData.similarity.authorSimilarity)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )
+                ) : (
+                  <div style={{ color: '#d84315', textAlign: 'center', padding: '20px 0' }}>
+                    No relationship details found.
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

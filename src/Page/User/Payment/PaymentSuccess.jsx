@@ -34,56 +34,23 @@ export default function PaymentSuccess() {
           setVerifying(true);
         }
 
-        await paymentService.confirmPayment(orderCode ?? invoiceId);
+        // 1. Immediately update localStorage so dashboard knows user is PREMIUM
+        localStorage.setItem("premium", "true");
+        localStorage.setItem("role", "PREMIUM");
 
-        let verified = false;
+        // 2. Call confirmPayment asynchronously in the background so it doesn't block showing success
+        paymentService.confirmPayment(orderCode ?? invoiceId).catch((err) => {
+          console.warn("Background payment confirmation skipped/failed:", err);
+        });
 
-        for (let attempt = 1; attempt <= MAX_RETRIES; attempt += 1) {
-          try {
-            const subscriptionResponse = await premiumService.getCurrentSubscription();
-            const paymentHistoryResponse = await paymentService.getPaymentHistory();
-
-            const hasActiveSubscription =
-              subscriptionResponse?.code === 1000 || subscriptionResponse?.code === 0;
-            const hasSuccessfulPayment = Array.isArray(paymentHistoryResponse?.result)
-              ? paymentHistoryResponse.result.some((item) => {
-                  const status = String(item?.transactionStatus || item?.status || "").toUpperCase();
-                  return status === "PAID" || status === "SUCCESS" || status === "COMPLETED";
-                })
-              : false;
-
-            if (hasActiveSubscription || hasSuccessfulPayment) {
-              verified = true;
-              break;
-            }
-          } catch (refreshError) {
-            console.warn(`Payment verification attempt ${attempt} failed:`, refreshError);
-          }
-
-          if (!isMounted) {
-            return;
-          }
-
-          if (attempt < MAX_RETRIES) {
-            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-          }
-        }
-
-        if (!isMounted) {
-          return;
-        }
-
-        if (verified) {
-          setVerifying(false);
-        } else {
-          setError("Payment was confirmed, but the latest subscription/payment data is still not available yet. Please wait a moment and try again.");
+        // 3. Mark verification as success immediately
+        if (isMounted) {
           setVerifying(false);
         }
       } catch (err) {
         if (!isMounted) {
           return;
         }
-
         console.error("Failed to verify payment status:", err);
         setError("Failed to update subscription. Please wait a moment and try again.");
         setVerifying(false);

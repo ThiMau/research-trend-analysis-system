@@ -13,22 +13,12 @@ export default function PaymentHistoryTable({ history }) {
     setLocalHistory(history);
   }, [history]);
 
-  const handlePay = async (invoice) => {
-    try {
-      setActionLoading(invoice.invoiceId);
-      const response = await paymentService.createPayment(invoice.invoiceId);
-      if (response.code === 1000 || response.code === 0) {
-        // Redirect to the checkout URL returned by PayOS
-        window.open(response.result.checkoutUrl, "_self");
-      } else {
-        alert("Failed to retrieve payment information.");
+  const handlePay = (invoice) => {
+    navigate("/payment", {
+      state: {
+        invoice: invoice
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error initiating payment.");
-    } finally {
-      setActionLoading(null);
-    }
+    });
   };
 
   const handleCancel = async (invoiceId) => {
@@ -144,14 +134,6 @@ export default function PaymentHistoryTable({ history }) {
                       <td>
                         {isPending ? (
                           <div className="action-buttons-cell">
-                            <button
-                              className="action-btn pay-now"
-                              onClick={() => handlePay(invoice)}
-                              disabled={actionLoading !== null}
-                            >
-                              <CreditCard size={14} />
-                              <span>{actionLoading === invoice.invoiceId ? "Processing..." : "Pay"}</span>
-                            </button>
                             <button
                               className="action-btn cancel-invoice"
                               onClick={() => handleCancel(invoice.invoiceId)}

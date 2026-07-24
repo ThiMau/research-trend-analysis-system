@@ -24,7 +24,7 @@ const adminService = {
   },
 
   getReports: async () => {
-    const response = await axiosClient.get("/reports/admin");
+    const response = await axiosClient.get("/api/admin/reports");
     return response.data;
   },
 
@@ -90,11 +90,14 @@ const adminService = {
     return response.data;
   },
 
-  triggerSync: async (sourceId, query) => {
+  triggerSync: async (sourceId, query, fromDate = null, toDate = null) => {
+    const params = { query };
+    if (fromDate) params.fromDate = fromDate;
+    if (toDate) params.toDate = toDate;
     const response = await axiosClient.post(
       `/api/admin/sync/trigger/${sourceId}`,
       null,
-      { params: { query } }
+      { params }
     );
     return response.data;
   },
@@ -111,6 +114,49 @@ const adminService = {
     return response.data;
   },
 
+  respondToReport: async (reportId, data) => {
+    const response = await axiosClient.patch(`/api/admin/reports/${reportId}`, data);
+    return response.data;
+  },
+
+  triggerSyncAll: async (sourceId, fromDate = null, toDate = null) => {
+    const params = {};
+    if (fromDate) params.fromDate = fromDate;
+    if (toDate) params.toDate = toDate;
+    const response = await axiosClient.post(
+      `/api/admin/sync/trigger-all/${sourceId}`,
+      null,
+      { params }
+    );
+    return response.data;
+  },
+
+  getSchedulerStatus: async () => {
+    const response = await axiosClient.get("/api/admin/sync/scheduler/status");
+    return response.data;
+  },
+
+  toggleScheduler: async (enabled) => {
+    const response = await axiosClient.post("/api/admin/sync/scheduler/toggle", null, {
+      params: { enabled }
+    });
+    return response.data;
+  },
+
+  cancelSyncJob: async (jobId) => {
+    const response = await axiosClient.post(`/api/admin/sync/jobs/${jobId}/cancel`);
+    return response.data;
+  },
+
+  seedOfficialTopics: async () => {
+    const response = await axiosClient.post("/api/admin/sync/topics/seed");
+    return response.data;
+  },
+
+  getTopicSeedStatus: async () => {
+    const response = await axiosClient.get("/api/admin/sync/topics/seed/status");
+    return response.data;
+  },
 };
 
 export default adminService;

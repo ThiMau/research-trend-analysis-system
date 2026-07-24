@@ -12,12 +12,18 @@ const NotificationDropdown = () => {
   const fetchNotifications = async () => {
     try {
       const response = await notificationService.getNotifications();
-      // Inspecting if data is wrapped in response.result
+      let rawList = [];
       if (response && response.result) {
-        setNotifications(response.result);
+        rawList = response.result;
       } else if (Array.isArray(response)) {
-        setNotifications(response);
+        rawList = response;
       }
+      const normalized = rawList.map(item => ({
+        ...item,
+        id: item.notificationId !== undefined ? item.notificationId : item.id,
+        read: item.isRead !== undefined ? item.isRead : item.read
+      }));
+      setNotifications(normalized);
     } catch (error) {
       console.error("Error fetching notifications:", error);
     }
@@ -34,6 +40,17 @@ const NotificationDropdown = () => {
     setOpen(!open);
     if (!open) {
       fetchNotifications();
+    }
+  };
+
+  const handleItemClick = (item) => {
+    if (!item.read) {
+      const mockEvent = { stopPropagation: () => {} };
+      handleMarkAsRead(item.id, mockEvent);
+    }
+    if (item.relatedId) {
+      setOpen(false);
+      navigate(`/papers/${encodeURIComponent(item.relatedId)}`);
     }
   };
 
@@ -138,9 +155,10 @@ const NotificationDropdown = () => {
                     backgroundColor: item.read ? "transparent" : "#f1f5f9",
                     display: "flex",
                     justifyContent: "space-between",
-                    alignItems: "center"
+                    alignItems: "center",
+                    cursor: item.relatedId ? "pointer" : "default"
                   }}
-                  onClick={(e) => handleMarkAsRead(item.id, e)}
+                  onClick={() => handleItemClick(item)}
                 >
                   <div style={{ display: "flex", gap: "12px", flex: 1 }}>
                     <div className="notification-icon">

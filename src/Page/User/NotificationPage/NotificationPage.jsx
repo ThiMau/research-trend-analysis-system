@@ -1,22 +1,40 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import "./NotificationPage.css";
 import { Bell, Check, Trash, Eye, Trash2, MailOpen } from "lucide-react";
 import notificationService from "../../../Services/notificationService";
 
 const NotificationPage = () => {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all"); // "all" or "unread"
+
+  const handleItemClick = (item) => {
+    if (!item.read) {
+      handleMarkAsRead(item.id);
+    }
+    if (item.relatedId) {
+      navigate(`/papers/${encodeURIComponent(item.relatedId)}`);
+    }
+  };
 
   const fetchNotifications = async () => {
     try {
       setLoading(true);
       const response = await notificationService.getNotifications();
+      let rawList = [];
       if (response && response.result) {
-        setNotifications(response.result);
+        rawList = response.result;
       } else if (Array.isArray(response)) {
-        setNotifications(response);
+        rawList = response;
       }
+      const normalized = rawList.map(item => ({
+        ...item,
+        id: item.notificationId !== undefined ? item.notificationId : item.id,
+        read: item.isRead !== undefined ? item.isRead : item.read
+      }));
+      setNotifications(normalized);
     } catch (error) {
       console.error("Error loading notifications:", error);
     } finally {
@@ -152,6 +170,8 @@ const NotificationPage = () => {
             <div
               key={item.id}
               className={`notification-page-item ${!item.read ? "unread" : ""}`}
+              onClick={() => handleItemClick(item)}
+              style={{ cursor: item.relatedId ? "pointer" : "default" }}
             >
               <div className="notification-item-left">
                 <div className="notification-item-icon">
@@ -164,7 +184,7 @@ const NotificationPage = () => {
                 </div>
               </div>
 
-              <div className="notification-item-right">
+              <div className="notification-item-right" onClick={(e) => e.stopPropagation()}>
                 {!item.read && (
                   <button
                     className="icon-action-btn btn-read"

@@ -291,11 +291,11 @@ body.dark-mode .filter-select:focus {
 }
 
 .premium-table th {
-  background: #f8fafc;
+  background: #f1f5f9;
   padding: 16px 20px;
-  font-weight: 600;
-  color: #183b72;
-  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 2px solid var(--border);
 }
 
 body.dark-mode .premium-table th {
@@ -306,7 +306,8 @@ body.dark-mode .premium-table th {
 .premium-table td {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
-  color: var(--text-h);
+  color: #0f172a;
+  font-weight: 600;
   vertical-align: middle;
 }
 
@@ -580,7 +581,10 @@ body.dark-mode .spinner {
   max-width: 420px;
   padding: 24px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-  animation: scaleUp 0.2s ease-out;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: subpixel-antialiased;
+  transform: translateY(15px);
+  animation: slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-sizing: border-box;
 }
 
@@ -755,7 +759,6 @@ body.dark-mode .modal-btn.save-btn:hover {
   to { opacity: 1; }
 }
 
-@keyframes scaleUp {
-  from { transform: scale(0.95); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+@keyframes slideIn {
+  to { transform: translateY(0); }
 }
