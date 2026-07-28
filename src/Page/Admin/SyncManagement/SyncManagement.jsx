@@ -29,6 +29,7 @@ export default function SyncManagement() {
   // Trigger form state
   const [sourceId, setSourceId] = useState("1");
   const [query, setQuery] = useState("");
+  const [timeRange, setTimeRange] = useState("ALL");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [schedulerEnabled, setSchedulerEnabled] = useState(true);
@@ -101,6 +102,7 @@ export default function SyncManagement() {
       setTriggeringAll(true);
       const response = await adminService.triggerSyncAll(
         Number(sourceId),
+        timeRange,
         fromDate || null,
         toDate || null
       );
@@ -161,6 +163,7 @@ export default function SyncManagement() {
       const response = await adminService.triggerSync(
         Number(sourceId),
         query.trim(),
+        timeRange,
         fromDate || null,
         toDate || null
       );
@@ -321,6 +324,21 @@ export default function SyncManagement() {
               <p className="input-helper">
                 This query will pull publications matching this term from the OpenAlex open database.
               </p>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="timeRange">Time Range Filter</label>
+              <select
+                id="timeRange"
+                value={timeRange}
+                onChange={(e) => setTimeRange(e.target.value)}
+                className="form-select"
+              >
+                <option value="ALL">All Time (Default)</option>
+                <option value="DAY">Past Day</option>
+                <option value="WEEK">Past Week</option>
+                <option value="MONTH">Past Month</option>
+              </select>
             </div>
 
             <div className="date-range-group">

@@ -90,8 +90,8 @@ const adminService = {
     return response.data;
   },
 
-  triggerSync: async (sourceId, query, fromDate = null, toDate = null) => {
-    const params = { query };
+  triggerSync: async (sourceId, query, timeRange = "ALL", fromDate = null, toDate = null) => {
+    const params = { query, timeRange };
     if (fromDate) params.fromDate = fromDate;
     if (toDate) params.toDate = toDate;
     const response = await axiosClient.post(
@@ -119,8 +119,8 @@ const adminService = {
     return response.data;
   },
 
-  triggerSyncAll: async (sourceId, fromDate = null, toDate = null) => {
-    const params = {};
+  triggerSyncAll: async (sourceId, timeRange = "ALL", fromDate = null, toDate = null) => {
+    const params = { timeRange };
     if (fromDate) params.fromDate = fromDate;
     if (toDate) params.toDate = toDate;
     const response = await axiosClient.post(

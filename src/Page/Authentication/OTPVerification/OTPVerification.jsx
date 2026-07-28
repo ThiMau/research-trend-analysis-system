@@ -139,7 +139,7 @@ function OTPVerification() {
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
-          "Invalid OTP"
+        "Invalid OTP"
       );
     } finally {
       setLoading(false);
@@ -147,8 +147,6 @@ function OTPVerification() {
   };
 
   const resendOTP = async () => {
-    if (timer > 0) return;
-
     try {
       setLoading(true);
 
@@ -157,7 +155,7 @@ function OTPVerification() {
         email,
       });
 
-      setTimer(300);
+      setTimer(300); // Reset timer to 5 minutes
 
       setMessage(
         "OTP has been resent"
@@ -165,7 +163,7 @@ function OTPVerification() {
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
-          "Cannot resend OTP"
+        "Cannot resend OTP"
       );
     } finally {
       setLoading(false);
@@ -192,7 +190,7 @@ function OTPVerification() {
         {verified ? (
           <>
             <p className="otp-description" style={{ color: "#22c55e", marginBottom: "30px" }}>
-              ✓ {otpFlow === "registration" 
+              ✓ {otpFlow === "registration"
                 ? "Account created successfully! You will be redirected to login..."
                 : "Email verified! You will be redirected to reset password..."}
             </p>
@@ -225,9 +223,9 @@ function OTPVerification() {
                   <input
                     key={index}
                     ref={(el) =>
-                      (inputRefs.current[
-                        index
-                      ] = el)
+                    (inputRefs.current[
+                      index
+                    ] = el)
                     }
                     type="text"
                     maxLength="1"
@@ -253,21 +251,27 @@ function OTPVerification() {
 
             <div className="divider"></div>
 
-            <p className="resend-text">
-              Didn't receive a code?
-            </p>
+            <div className="resend-container">
+              <span className="resend-text">Didn't receive a code?</span>
+              <button
+                className="resend-btn"
+                onClick={resendOTP}
+                disabled={loading}
+                style={{ cursor: loading ? "not-allowed" : "pointer" }}
+              >
+                {loading ? "Resending..." : "Resend OTP now"}
+              </button>
+            </div>
 
-            <button
-              className="resend-btn"
-              onClick={resendOTP}
-              disabled={timer > 0}
-            >
-              {timer > 0
-                ? `Resend code in ${timerMinutes}:${String(
-                    timerSeconds
-                  ).padStart(2, "0")}`
-                : "Resend code"}
-            </button>
+            {timer > 0 ? (
+              <p className="countdown-text" style={{ fontSize: "13px", color: "#7b7f8a", marginTop: "8px" }}>
+                Valid for: {timerMinutes}:{String(timerSeconds).padStart(2, "0")}
+              </p>
+            ) : (
+              <p className="countdown-text" style={{ fontSize: "13px", color: "#ef4444", marginTop: "8px" }}>
+                Code expired. Please request a new one.
+              </p>
+            )}
 
             <Link
               className="back-login"
