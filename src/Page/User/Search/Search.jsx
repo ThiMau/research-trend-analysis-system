@@ -25,6 +25,7 @@ export default function SearchPage() {
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortDirection, setSortDirection] = useState("desc");
   const [showSortDropdown, setShowSortDropdown] = useState(false);
+  const [searchAbstract, setSearchAbstract] = useState(false);
   const [filters, setFilters] = useState({
     field: "",
     year: "",
@@ -113,6 +114,7 @@ export default function SearchPage() {
         toYear: filters.toYear,
         isOpenAccess: filters.isOpenAccess,
         keyword: searchTerm,
+        searchAbstract,
         page,
         size,
         sortBy,
@@ -138,7 +140,7 @@ export default function SearchPage() {
     } finally {
       setLoading(false);
     }
-  }, [keyword, filters, sortBy, sortDirection]);
+  }, [keyword, filters, sortBy, sortDirection, searchAbstract]);
 
 
 
@@ -158,7 +160,7 @@ export default function SearchPage() {
       return;
     }
     handleSearch(0, 10);
-  }, [filters, handleSearch]);
+  }, [filters, searchAbstract, handleSearch]);
 
   useEffect(() => {
     if (!showSortDropdown) return;
@@ -235,93 +237,107 @@ export default function SearchPage() {
 
   return (
     <div className="search-page">
-      <div className="search-top">
-        <div className="search-wrapper-page" ref={searchContainerRef}>
-          <div className="search-box">
-            <Search size={18} />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onFocus={() => {
-                fetchHistory();
-                setShowDropdown(true);
-              }}
-              placeholder="Search publications by title, DOI, or keywords..."
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  triggerSearchSubmit();
-                  setShowDropdown(false);
-                }
-              }}
-            />
+      <div className="search-top-wrapper" style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginBottom: "0.75rem" }}>
+        <div className="search-top" style={{ marginBottom: 0, width: "100%" }}>
+          <div className="search-wrapper-page" ref={searchContainerRef}>
+            <div className="search-box">
+              <Search size={18} />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                onFocus={() => {
+                  fetchHistory();
+                  setShowDropdown(true);
+                }}
+                placeholder="Search publications by title, DOI, or keywords..."
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    triggerSearchSubmit();
+                    setShowDropdown(false);
+                  }
+                }}
+              />
+            </div>
+
+            {showDropdown && (
+              <div className="search-history-dropdown-page">
+                {!keyword.trim() && history.length > 0 && (
+                  <>
+                    <div className="dropdown-title-page">Recent Searches</div>
+                    <div className="history-list-container-page">
+                      {history.map((item) => (
+                        <div
+                          key={item.historyId}
+                          className="history-list-item-page"
+                          onClick={() => {
+                            setKeyword(item.keyword);
+                            handleSearch(0, 10, item.keyword);
+                            setShowDropdown(false);
+                          }}
+                        >
+                          <span className="history-text-page">{item.keyword}</span>
+                          <button
+                            type="button"
+                            className="history-delete-btn-page"
+                            onClick={(e) => handleDeleteHistory(e, item.historyId)}
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {keyword.trim() && suggestions.length > 0 && (
+                  <>
+                    <div className="dropdown-title-page">Suggestions</div>
+                    <div className="history-list-container-page">
+                      {suggestions.slice(0, 10).map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="history-list-item-page"
+                          onClick={() => {
+                            setKeyword(item.label);
+                            handleSearch(0, 10, item.label);
+                            setShowDropdown(false);
+                          }}
+                        >
+                          <span className="history-text-page" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            🔍 {item.label}
+                            <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'normal' }}>
+                              ({item.count} papers)
+                            </span>
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
-          {showDropdown && (
-            <div className="search-history-dropdown-page">
-              {!keyword.trim() && history.length > 0 && (
-                <>
-                  <div className="dropdown-title-page">Recent Searches</div>
-                  <div className="history-list-container-page">
-                    {history.map((item) => (
-                      <div
-                        key={item.historyId}
-                        className="history-list-item-page"
-                        onClick={() => {
-                          setKeyword(item.keyword);
-                          handleSearch(0, 10, item.keyword);
-                          setShowDropdown(false);
-                        }}
-                      >
-                        <span className="history-text-page">{item.keyword}</span>
-                        <button
-                          type="button"
-                          className="history-delete-btn-page"
-                          onClick={(e) => handleDeleteHistory(e, item.historyId)}
-                        >
-                          <X size={14} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {keyword.trim() && suggestions.length > 0 && (
-                <>
-                  <div className="dropdown-title-page">Suggestions</div>
-                  <div className="history-list-container-page">
-                    {suggestions.slice(0, 10).map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="history-list-item-page"
-                        onClick={() => {
-                          setKeyword(item.label);
-                          handleSearch(0, 10, item.label);
-                          setShowDropdown(false);
-                        }}
-                      >
-                        <span className="history-text-page" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          🔍 {item.label}
-                          <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'normal' }}>
-                            ({item.count} papers)
-                          </span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+          <button className="search-btn" onClick={() => {
+            triggerSearchSubmit();
+            setShowDropdown(false);
+          }}>
+            Search
+          </button>
         </div>
 
-        <button className="search-btn" onClick={() => {
-          triggerSearchSubmit();
-          setShowDropdown(false);
-        }}>
-          Search
-        </button>
+        <div className="search-abstract-checkbox-container" style={{ display: "flex", alignItems: "center", gap: "0.5rem", paddingLeft: "0.5rem", fontSize: "0.875rem", color: "#475569", userSelect: "none" }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "0.375rem", cursor: "pointer" }}>
+            <input 
+              type="checkbox" 
+              checked={searchAbstract} 
+              onChange={(e) => setSearchAbstract(e.target.checked)}
+              style={{ cursor: "pointer", width: "1rem", height: "1rem", accentColor: "#0f2f66" }}
+            />
+            <span>Search in abstract (takes slightly longer)</span>
+          </label>
+        </div>
       </div>
 
       <Filter

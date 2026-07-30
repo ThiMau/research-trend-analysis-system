@@ -144,17 +144,27 @@ const adminService = {
   },
 
   cancelSyncJob: async (jobId) => {
-    const response = await axiosClient.post(`/api/admin/sync/jobs/${jobId}/cancel`);
+    const response = await axiosClient.post(`/api/admin/sync/jobs/${jobId}/stop`);
+    return response.data;
+  },
+
+  deleteSyncJob: async (jobId) => {
+    const response = await axiosClient.delete(`/api/admin/sync/jobs/${jobId}`);
     return response.data;
   },
 
   seedOfficialTopics: async () => {
-    const response = await axiosClient.post("/api/admin/sync/topics/seed");
+    const response = await axiosClient.post("/api/admin/sync/seed-topics");
     return response.data;
   },
 
   getTopicSeedStatus: async () => {
-    const response = await axiosClient.get("/api/admin/sync/topics/seed/status");
+    const response = await axiosClient.get("/api/admin/sync/seed-topics/status");
+    return response.data;
+  },
+
+  cancelSeedTopics: async () => {
+    const response = await axiosClient.post("/api/admin/sync/seed-topics/cancel");
     return response.data;
   },
 };

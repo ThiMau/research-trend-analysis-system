@@ -35,6 +35,20 @@ const notificationService = {
   deleteAllNotifications: async () => {
     const response = await axiosClient.delete("/api/member/notifications");
     return response.data;
+  },
+
+  // Get paged notifications
+  getPagedNotifications: async (page = 0, size = 20) => {
+    const response = await axiosClient.get("/api/member/notifications/paged", {
+      params: { page, size }
+    });
+    return response.data;
+  },
+
+  // Get count of unread notifications
+  getUnreadCount: async () => {
+    const response = await axiosClient.get("/api/member/notifications/unread-count");
+    return response.data;
   }
 };
 

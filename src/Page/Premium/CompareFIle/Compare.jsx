@@ -14,6 +14,7 @@ export default function Compare() {
   const [dragActive, setDragActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showPremiumPrompt, setShowPremiumPrompt] = useState(false);
   const [result, setResult] = useState(() => {
     const savedResult = sessionStorage.getItem("compare_result");
     return savedResult ? JSON.parse(savedResult) : null;
@@ -107,7 +108,11 @@ export default function Compare() {
       }
     } catch (err) {
       console.error(err);
-      setError(err.response?.data?.message || "Failed to analyze similarity. Please try again.");
+      if (err.response?.data?.code === 4102) {
+        setShowPremiumPrompt(true);
+      } else {
+        setError(err.response?.data?.message || "Failed to analyze similarity. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
@@ -237,7 +242,7 @@ export default function Compare() {
             <div className="results-overview-header">
               <div className="overview-title-block">
                 <span className="meta-badge">Original Title</span>
-                <h2 className="original-paper-title">{result.originalTitle || file?.name}</h2>
+                <h2 className="original-paper-title">{result.uploadedFileName || result.originalTitle || file?.name}</h2>
               </div>
               <div className="matches-summary-badge">
                 <span className="match-count">{result.totalMatches}</span>
@@ -288,6 +293,104 @@ export default function Compare() {
           </div>
         )}
       </div>
+
+      {showPremiumPrompt && (
+        <div style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(15, 23, 42, 0.75)",
+          backdropFilter: "blur(4px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 9999,
+          padding: "1rem",
+        }}>
+          <div style={{
+            background: "linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)",
+            borderRadius: "1rem",
+            padding: "2rem",
+            maxWidth: "28rem",
+            width: "100%",
+            boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+            border: "1px solid rgba(226, 232, 240, 0.8)",
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "1.25rem",
+          }}>
+            <div style={{
+              fontSize: "3rem",
+              background: "linear-gradient(to right, #eab308, #ca8a04)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              lineHeight: 1,
+            }}>👑</div>
+            <h3 style={{
+              fontSize: "1.5rem",
+              fontWeight: 700,
+              color: "#0f172a",
+              margin: 0,
+            }}>Premium Feature Locked</h3>
+            <p style={{
+              fontSize: "0.95rem",
+              color: "#475569",
+              lineHeight: 1.6,
+              margin: 0,
+            }}>
+              Similarity and duplication check requires a Premium subscription. Upgrade your account to search through millions of publications and check for overlap.
+            </p>
+            <div style={{
+              display: "flex",
+              gap: "0.75rem",
+              width: "100%",
+              marginTop: "0.5rem",
+            }}>
+              <button 
+                onClick={() => navigate("/premium")}
+                style={{
+                  flex: 1,
+                  padding: "0.75rem 1rem",
+                  borderRadius: "0.5rem",
+                  border: "none",
+                  background: "linear-gradient(to right, #ca8a04, #eab308)",
+                  color: "#ffffff",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  boxShadow: "0 4px 6px -1px rgba(202, 138, 4, 0.3)",
+                  transition: "opacity 0.2s",
+                }}
+                onMouseOver={(e) => e.currentTarget.style.opacity = 0.9}
+                onMouseOut={(e) => e.currentTarget.style.opacity = 1}
+              >
+                Upgrade to Premium
+              </button>
+              <button 
+                onClick={() => setShowPremiumPrompt(false)}
+                style={{
+                  flex: 1,
+                  padding: "0.75rem 1rem",
+                  borderRadius: "0.5rem",
+                  border: "1px solid #cbd5e1",
+                  background: "#ffffff",
+                  color: "#475569",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "background 0.2s",
+                }}
+                onMouseOver={(e) => e.currentTarget.style.background = "#f1f5f9"}
+                onMouseOut={(e) => e.currentTarget.style.background = "#ffffff"}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

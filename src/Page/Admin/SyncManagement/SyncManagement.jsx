@@ -16,6 +16,7 @@ import {
   User,
   Plus,
   Layers,
+  Trash2,
 } from "lucide-react";
 
 export default function SyncManagement() {
@@ -75,6 +76,22 @@ export default function SyncManagement() {
     } catch (err) {
       console.error(err);
       showNotification("Error seeding official topics.", "error");
+    } finally {
+      setSeedingTopics(false);
+    }
+  };
+
+  const handleCancelSeed = async () => {
+    try {
+      setSeedingTopics(true);
+      const response = await adminService.cancelSeedTopics();
+      if (response && response.code === 1000) {
+        showNotification("Topic taxonomy seeding cancellation requested!", "success");
+        fetchSeedStatus();
+      }
+    } catch (err) {
+      console.error(err);
+      showNotification("Error cancelling topic seeding.", "error");
     } finally {
       setSeedingTopics(false);
     }
@@ -205,14 +222,39 @@ export default function SyncManagement() {
       setLoading(true);
       const response = await adminService.cancelSyncJob(jobId);
       if (response.code === 1000 || response.code === 0) {
-        showNotification("Sync job cancelled successfully!", "success");
+        showNotification("Sync job stopped successfully!", "success");
         fetchLogs(currentPage);
       } else {
-        showNotification(response.message || "Failed to cancel sync job.", "error");
+        showNotification(response.message || "Failed to stop sync job.", "error");
       }
     } catch (err) {
       console.error(err);
-      showNotification("Error cancelling sync job.", "error");
+      showNotification("Error stopping sync job.", "error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteJob = async (jobId) => {
+    if (!window.confirm(`Are you sure you want to delete Sync Job #${jobId}?`)) {
+      return;
+    }
+    try {
+      setLoading(true);
+      const response = await adminService.deleteSyncJob(jobId);
+      if (response.code === 1000 || response.code === 0) {
+        showNotification("Sync job deleted successfully!", "success");
+        fetchLogs(currentPage);
+      } else {
+        showNotification(response.message || "Failed to delete sync job.", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      if (err.response?.data?.code === 2005) {
+        showNotification("Stop the sync job before deleting it", "error");
+      } else {
+        showNotification(err.response?.data?.message || "Error deleting sync job.", "error");
+      }
     } finally {
       setLoading(false);
     }
@@ -254,21 +296,37 @@ export default function SyncManagement() {
               <span className="slider"></span>
             </label>
           </div>
-          <button 
-            className="refresh-btn seed-topics-btn" 
-            onClick={handleSeedTopics} 
-            disabled={seedingTopics || (seedStatus && seedStatus.officialTopicCount >= seedStatus.expectedTopicCount)}
-            title="Seed official OpenAlex topics taxonomy"
-          >
-            {seedingTopics ? (
-              <RefreshCw size={18} className="spinning" />
-            ) : (
-              <Layers size={18} />
-            )} Seed Official Topics
-          </button>
+          {seedStatus && seedStatus.running ? (
+            <button 
+              className="refresh-btn seed-topics-btn" 
+              onClick={handleCancelSeed} 
+              disabled={seedingTopics}
+              title="Cancel running topics seed"
+              style={{ backgroundColor: '#ef4444', color: '#ffffff' }}
+            >
+              {seedingTopics ? (
+                <RefreshCw size={18} className="spinning" />
+              ) : (
+                <XCircle size={18} />
+              )} Cancel Seeding
+            </button>
+          ) : (
+            <button 
+              className="refresh-btn seed-topics-btn" 
+              onClick={handleSeedTopics} 
+              disabled={seedingTopics}
+              title="Seed official OpenAlex topics taxonomy"
+            >
+              {seedingTopics ? (
+                <RefreshCw size={18} className="spinning" />
+              ) : (
+                <Layers size={18} />
+              )} Seed Official Topics
+            </button>
+          )}
           {seedStatus && (
             <span className="seed-status-text" style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>
-              {seedStatus.officialTopicCount} / {seedStatus.expectedTopicCount} topics seeded {seedStatus.officialTopicCount < seedStatus.expectedTopicCount ? "(in progress...)" : "(completed)"}
+              {seedStatus.topicCount || 0} topics, {seedStatus.fieldCount || 0} fields, {seedStatus.subfieldCount || 0} subfields {seedStatus.running ? "(in progress...)" : "(idle)"}
             </span>
           )}
           <button className="refresh-btn" onClick={() => fetchLogs(currentPage)} disabled={loading}>
@@ -488,26 +546,34 @@ export default function SyncManagement() {
                           <td>{formatDate(job.startedAt)}</td>
                           <td>{formatDate(job.finishedAt)}</td>
                           <td>
-                             {job.status?.toUpperCase() === "RUNNING" || job.status?.toUpperCase() === "PROCESSING" ? (
-                               <button
-                                 className="action-btn retry-btn-sm"
-                                 style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.2)' }}
-                                 onClick={() => handleCancelJob(job.syncJobId)}
-                                 title="Cancel running job"
-                               >
-                                 <XCircle size={12} /> Cancel
-                               </button>
-                             ) : isFailed ? (
-                               <button
-                                 className="action-btn retry-btn-sm"
-                                 onClick={() => handleRetryJob(job.syncJobId)}
-                                 title="Retry synchronization job"
-                               >
-                                 <RefreshCw size={12} /> Retry
-                               </button>
-                             ) : (
-                               <span className="no-actions">-</span>
-                             )}
+                              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                {(job.status?.toUpperCase() === "RUNNING" || job.status?.toUpperCase() === "PROCESSING") ? (
+                                  <button
+                                    className="action-btn retry-btn-sm"
+                                    style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.2)' }}
+                                    onClick={() => handleCancelJob(job.syncJobId)}
+                                    title="Stop running job"
+                                  >
+                                    <XCircle size={12} /> Stop
+                                  </button>
+                                ) : isFailed ? (
+                                  <button
+                                    className="action-btn retry-btn-sm"
+                                    onClick={() => handleRetryJob(job.syncJobId)}
+                                    title="Retry synchronization job"
+                                  >
+                                    <RefreshCw size={12} /> Retry
+                                  </button>
+                                ) : null}
+                                <button
+                                  className="action-btn retry-btn-sm"
+                                  style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.1)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                  onClick={() => handleDeleteJob(job.syncJobId)}
+                                  title="Delete sync job log"
+                                >
+                                  <Trash2 size={12} /> Delete
+                                </button>
+                              </div>
                            </td>
                         </tr>
                       );
