@@ -1,4 +1,5 @@
 import "./Sidebar.css";
+import Logo from "../../Picture/Logo.png";
 import {
   LayoutDashboard,
   Search,
@@ -15,14 +16,20 @@ import {
   GitCompare,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import authService from "../../Services/authService";
 
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
   const currentPath = location.pathname;
-  const isPremium = localStorage.getItem("premium") === "true";
-  const role = isPremium ? "PREMIUM" : (localStorage.getItem("role") || "USER");
+  
+  const [role, setRole] = useState("USER");
+
+  useEffect(() => {
+    const savedRole = localStorage.getItem("role") || "USER";
+    setRole(savedRole);
+  }, []);
 
   const handleLogout = () => {
     authService.logout();
@@ -34,14 +41,13 @@ export default function Sidebar() {
   return (
     <div className="sidebar">
 
-      <div className="logo-section">
-        <div className="logo-box">
-          <TrendingUp size={18} />
-        </div>
-
-        <div>
-          <h2>TrendTrack</h2>
-          <span className={`role-badge ${role.toLowerCase()}`}>{role}</span>
+      <div className="logo-section-container">
+        <div className="logo-brand-header">
+          <img src={Logo} alt="Logo" className="sidebar-logo" />
+          <div className="brand-title-container">
+            <h2 className="brand-title">Scientific Journal Publication Trend Tracking System</h2>
+            <span className={`role-badge ${role.toLowerCase()}`}>{role}</span>
+          </div>
         </div>
       </div>
 

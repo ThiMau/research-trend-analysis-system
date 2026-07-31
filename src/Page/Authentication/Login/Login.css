@@ -9,6 +9,7 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    background: linear-gradient(95deg, #ecf6f0 0%, #f6f7fb 48%, #d9e0ed 100%);
 }
 
 .header {

@@ -408,30 +408,32 @@ export default function Dashboard() {
 							</div>
 						</div>
 
-						<div className="panel suggested" style={{ marginTop: '24px' }}>
-							<div className="panel-header">
-								<h3>Recommended for You (Personalized)</h3>
-								<div className="sort">Based on Followed Topics</div>
-							</div>
+						{((user?.role === "ADMIN") || isUserPremium) && (
+							<div className="panel suggested" style={{ marginTop: '24px' }}>
+								<div className="panel-header">
+									<h3>Recommended for You (Personalized)</h3>
+									<div className="sort">Based on Followed Topics</div>
+								</div>
 
-							<div className="papers-list scrollable">
-								{loading ? (
-									<>
-										<SkeletonCard />
-										<SkeletonCard />
-									</>
-								) : (
-									<>
-										{personalizedPapers.length === 0 && (
-											<div>No personalized recommendations available. Try following some topics!</div>
-										)}
-										{personalizedPapers.map((paper) => (
-											<PaperCard key={paper.paperId || paper.id} paper={paper} />
-										))}
-									</>
-								)}
+								<div className="papers-list scrollable">
+									{loading ? (
+										<>
+											<SkeletonCard />
+											<SkeletonCard />
+										</>
+									) : (
+										<>
+											{personalizedPapers.length === 0 && (
+												<div>No personalized recommendations available. Try following some topics!</div>
+											)}
+											{personalizedPapers.map((paper) => (
+												<PaperCard key={paper.paperId || paper.id} paper={paper} />
+											))}
+										</>
+									)}
+								</div>
 							</div>
-						</div>
+						)}
 
 						<div className="view-more">View More Suggestions</div>
 					</section>

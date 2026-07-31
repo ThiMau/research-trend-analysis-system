@@ -15,7 +15,6 @@ export default function TrendAnalytic() {
   const [publicationTrend, setPublicationTrend] = useState([]);
   const [topKeywords, setTopKeywords] = useState([]);
   const [topJournals, setTopJournals] = useState([]);
-  const [topicTrends, setTopicTrends] = useState([]);
   const [chartsLoading, setChartsLoading] = useState(true);
   const [chartsError, setChartsError] = useState("");
 
@@ -50,17 +49,15 @@ export default function TrendAnalytic() {
         isOpenAccess: filterData.isOpenAccess === "" ? undefined : filterData.isOpenAccess
       };
 
-      const [trendRes, keywordRes, journalRes, topicTrendsRes] = await Promise.all([
+      const [trendRes, keywordRes, journalRes] = await Promise.all([
         userService.getPublicationTrend(params).catch(() => ({ result: [] })),
         userService.getTopKeywords().catch(() => ({ result: [] })),
         userService.getTopJournals(filterData.fieldId).catch(() => ({ result: [] })),
-        userService.getTopicTrends().catch(() => ({ result: [] })),
       ]);
 
       setPublicationTrend(trendRes.result || []);
       setTopKeywords(keywordRes.result || []);
       setTopJournals(journalRes.result || []);
-      setTopicTrends(topicTrendsRes.result || topicTrendsRes || []);
     } catch (err) {
       console.error(err);
       setChartsError("Unable to load chart data.");
@@ -133,46 +130,6 @@ export default function TrendAnalytic() {
                 topJournals={topJournals}
               />
 
-              <div className="topic-growth-section">
-                <h3>Topic Growth & Velocity Trends</h3>
-                <div className="topic-growth-grid">
-                  {topicTrends.length === 0 ? (
-                    <p className="no-data">No growth stats available.</p>
-                  ) : (
-                    topicTrends.map((topic) => (
-                      <div
-                        key={topic.topicId}
-                        className="topic-growth-card"
-                        onClick={() => navigate(`/topics/${topic.topicId}`)}
-                      >
-                        <div className="growth-header">
-                          <h4>{topic.topicName}</h4>
-                          <span className={`growth-indicator ${topic.trend === "UP" ? "up" : "down"}`}>
-                            {topic.trend === "UP" ? "▲" : "▼"} {topic.trend || "STABLE"}
-                          </span>
-                        </div>
-
-                        <div className="growth-stats">
-                          <div className="stat-item">
-                            <span className="stat-val">{topic.currentPaperCount ?? topic.paperCount}</span>
-                            <span className="stat-lbl">Current Papers</span>
-                          </div>
-                          <div className="stat-item">
-                            <span className="stat-val">{topic.previousPaperCount ?? 0}</span>
-                            <span className="stat-lbl">Previous Papers</span>
-                          </div>
-                          <div className="stat-item">
-                            <span className={`stat-val rate ${topic.growthRate >= 0 ? "positive" : "negative"}`}>
-                              {topic.growthRate >= 0 ? "+" : ""}{(topic.growthRate * 100).toFixed(1)}%
-                            </span>
-                            <span className="stat-lbl">Growth Rate</span>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
             </>
           )}
         </>

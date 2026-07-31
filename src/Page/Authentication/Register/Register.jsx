@@ -1,4 +1,5 @@
-﻿import { useState } from "react";
+import Logo from "../../../Picture/Logo.png";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./Register.css";
 import authService from "../../../Services/authService";
@@ -85,9 +86,10 @@ function Register() {
       <div className="register-grid">
         <div className="register-left">
           <div>
-            <div className="register-brand">
-              <h1>TrendTrack</h1>
-              <p>Advancing academic discovery through precision analytics.</p>
+            <div className="register-brand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px' }}>
+              <img src={Logo} alt="Logo" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
+              <h1 style={{ fontSize: '20px', lineHeight: '1.3', color: '#fff', margin: 0 }}>Scientific Journal Publication Trend Tracking System</h1>
+              <p style={{ margin: '4px 0 0 0' }}>Advancing academic discovery through precision analytics.</p>
             </div>
             <div className="register-copy">
               <p>

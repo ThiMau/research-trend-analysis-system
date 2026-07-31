@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import authService from "../../../Services/authService";
 import "./OTPVerification.css";
+import Logo from "../../../Picture/Logo.png";
 
 function OTPVerification() {
   const navigate = useNavigate();
@@ -172,12 +173,10 @@ function OTPVerification() {
 
   return (
     <div className="otp-page">
-      <div className="otp-brand">
-        <div className="brand-icon">
-          ▣
-        </div>
+      <div className="otp-brand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+        <img src={Logo} alt="Logo" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
 
-        <h2>TrendTrack</h2>
+        <h2 style={{ fontSize: '18px', textAlign: 'center', color: '#183b72', margin: '4px 0 0 0' }}>Scientific Journal Publication Trend Tracking System</h2>
 
         <span>
           ACADEMIC INSIGHTS PLATFORM

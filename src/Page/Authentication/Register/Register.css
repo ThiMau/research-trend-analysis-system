@@ -1,9 +1,9 @@
-﻿.register-container {
+.register-container {
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #eef3f9;
+  background: linear-gradient(95deg, #ecf6f0 0%, #f6f7fb 48%, #d9e0ed 100%);
   padding: 30px;
 }
 

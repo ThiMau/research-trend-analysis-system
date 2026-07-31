@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import "./ResetPassword.css";
 import authService from "../../../Services/authService";
+import Logo from "../../../Picture/Logo.png";
 
 
 function ResetPassword() {
@@ -107,6 +108,12 @@ function ResetPassword() {
 
             <div className="reset-box">
 
+                <div className="reset-card-brand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', marginBottom: '24px' }}>
+                    <img src={Logo} alt="Logo" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
+                    <span className="brand-name" style={{ fontSize: '18px', textAlign: 'center', color: '#183b72', fontWeight: 700 }}>
+                        Scientific Journal Publication Trend Tracking System
+                    </span>
+                </div>
 
                 <h1>
                     Create New Password
