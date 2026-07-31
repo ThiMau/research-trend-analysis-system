@@ -13,37 +13,48 @@
 
 /* Logo */
 
-.logo-section {
+.logo-section-container {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 30px;
+}
+
+.logo-brand-header {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 40px;
 }
 
-.logo-box {
-  width: 42px;
-  height: 42px;
-  background: #183b72;
-  color: white;
+.sidebar-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 4px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  transition: transform 0.2s ease;
+}
 
+.sidebar-logo:hover {
+  transform: scale(1.05);
+}
+
+.brand-title-container {
   display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 6px;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
 }
 
-.logo-section h2 {
+.brand-title {
   margin: 0;
   color: #183b72;
-  font-size: 32px;
-  font-weight: 700;
-}
-
-.logo-section span {
-  font-size: 12px;
-  font-weight: 600;
-  color: #555;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .role-badge {

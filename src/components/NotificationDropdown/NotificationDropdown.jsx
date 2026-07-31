@@ -7,13 +7,16 @@ import notificationService from "../../Services/notificationService";
 const NotificationDropdown = () => {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
 
   const fetchNotifications = async () => {
     try {
-      const response = await notificationService.getNotifications();
+      const response = await notificationService.getPagedNotifications(0, 10);
       let rawList = [];
-      if (response && response.result) {
+      if (response && response.result && response.result.content) {
+        rawList = response.result.content;
+      } else if (response && response.result) {
         rawList = response.result;
       } else if (Array.isArray(response)) {
         rawList = response;
@@ -24,6 +27,13 @@ const NotificationDropdown = () => {
         read: item.isRead !== undefined ? item.isRead : item.read
       }));
       setNotifications(normalized);
+
+      const countRes = await notificationService.getUnreadCount();
+      if (countRes && countRes.result !== undefined) {
+        setUnreadCount(countRes.result);
+      } else if (typeof countRes === 'number') {
+        setUnreadCount(countRes);
+      }
     } catch (error) {
       console.error("Error fetching notifications:", error);
     }
@@ -31,7 +41,6 @@ const NotificationDropdown = () => {
 
   useEffect(() => {
     fetchNotifications();
-    // Poll notifications every 30 seconds to update the unread dot
     const interval = setInterval(fetchNotifications, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -50,7 +59,22 @@ const NotificationDropdown = () => {
     }
     if (item.relatedId) {
       setOpen(false);
-      navigate(`/papers/${encodeURIComponent(item.relatedId)}`);
+      const id = encodeURIComponent(item.relatedId);
+      switch (item.type) {
+        case "NEW_PAPERS_IN_TOPIC":
+        case "TOPIC_TREND":
+          navigate(`/topics/${id}`);
+          break;
+        case "NEW_PAPERS_BY_AUTHOR":
+          navigate(`/authors/${id}`);
+          break;
+        case "NEW_PAPERS_IN_JOURNAL":
+          navigate(`/journals/${id}`);
+          break;
+        default:
+          navigate(`/papers/${id}`);
+          break;
+      }
     }
   };
 
@@ -63,6 +87,7 @@ const NotificationDropdown = () => {
           notif.id === id ? { ...notif, read: true } : notif
         )
       );
+      setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error) {
       console.error("Error marking notification as read:", error);
     }
@@ -72,7 +97,11 @@ const NotificationDropdown = () => {
     e.stopPropagation();
     try {
       await notificationService.deleteNotification(id);
+      const isUnread = notifications.find(n => n.id === id && !n.read);
       setNotifications((prev) => prev.filter((notif) => notif.id !== id));
+      if (isUnread) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      }
     } catch (error) {
       console.error("Error deleting notification:", error);
     }
@@ -82,6 +111,7 @@ const NotificationDropdown = () => {
     try {
       await notificationService.markAllAsRead();
       setNotifications((prev) => prev.map((notif) => ({ ...notif, read: true })));
+      setUnreadCount(0);
     } catch (error) {
       console.error("Error marking all as read:", error);
     }
@@ -103,8 +133,6 @@ const NotificationDropdown = () => {
       return timeStr;
     }
   };
-
-  const unreadCount = notifications.filter((item) => !item.read).length;
 
   return (
     <div className="message-box">
@@ -165,8 +193,13 @@ const NotificationDropdown = () => {
                       <Bell size={16} />
                     </div>
                     <div className="notification-content" style={{ flex: 1 }}>
-                      <h5 style={{ fontWeight: item.read ? "500" : "700" }}>
+                      <h5 style={{ fontWeight: item.read ? "500" : "700", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                         {item.title || "Notification"}
+                        {item.relatedCount > 1 && (
+                          <span style={{ fontSize: "10px", backgroundColor: "#e2e8f0", padding: "2px 6px", borderRadius: "10px", fontWeight: "normal", color: "#475569" }}>
+                            {item.relatedCount} papers
+                          </span>
+                        )}
                       </h5>
                       <p>{item.message || item.content || ""}</p>
                       <span>{formatTime(item.createdAt || item.time)}</span>

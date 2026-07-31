@@ -388,12 +388,6 @@ const userService = {
     return response.data;
   },
 
-  getResearchGuide: async (paperId) => {
-    const response = await axiosClient.get(
-      `/api/member/papers/${paperId}/research-guide`
-    );
-    return response.data;
-  },
 
   getRelationship: async (paperId, referenceOpenAlexId) => {
     const response = await axiosClient.get(

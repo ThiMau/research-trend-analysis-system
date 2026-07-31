@@ -1,4 +1,5 @@
 import "./Login.css";
+import Logo from "../../../Picture/Logo.png";
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import authService from "../../../Services/authService";
@@ -49,8 +50,9 @@ function Login() {
 
     return (
         <div className="login-page">
-            <div className="header">
-                <h1>TrendTrack</h1>
+            <div className="header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                <img src={Logo} alt="Logo" style={{ width: '80px', height: '80px', objectFit: 'contain' }} />
+                <h1 style={{ fontSize: '24px', textAlign: 'center', color: '#183b72', margin: '8px 0 0 0' }}>Scientific Journal Publication Trend Tracking System</h1>
                 <p>Academic Insights & Publication Analytics</p>
             </div>
 

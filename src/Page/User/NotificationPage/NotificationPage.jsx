@@ -9,25 +9,45 @@ const NotificationPage = () => {
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all"); // "all" or "unread"
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
 
   const handleItemClick = (item) => {
     if (!item.read) {
       handleMarkAsRead(item.id);
     }
     if (item.relatedId) {
-      navigate(`/papers/${encodeURIComponent(item.relatedId)}`);
+      const id = encodeURIComponent(item.relatedId);
+      switch (item.type) {
+        case "NEW_PAPERS_IN_TOPIC":
+        case "TOPIC_TREND":
+          navigate(`/topics/${id}`);
+          break;
+        case "NEW_PAPERS_BY_AUTHOR":
+          navigate(`/authors/${id}`);
+          break;
+        case "NEW_PAPERS_IN_JOURNAL":
+          navigate(`/journals/${id}`);
+          break;
+        default:
+          navigate(`/papers/${id}`);
+          break;
+      }
     }
   };
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (pageNumber = 0) => {
     try {
       setLoading(true);
-      const response = await notificationService.getNotifications();
+      const response = await notificationService.getPagedNotifications(pageNumber, 10);
       let rawList = [];
       if (response && response.result) {
-        rawList = response.result;
-      } else if (Array.isArray(response)) {
-        rawList = response;
+        rawList = response.result.content || [];
+        setTotalPages(response.result.totalPages || 0);
+        setTotalElements(response.result.totalElements || 0);
+        setPage(response.result.number || 0);
       }
       const normalized = rawList.map(item => ({
         ...item,
@@ -35,6 +55,13 @@ const NotificationPage = () => {
         read: item.isRead !== undefined ? item.isRead : item.read
       }));
       setNotifications(normalized);
+
+      const countRes = await notificationService.getUnreadCount();
+      if (countRes && countRes.result !== undefined) {
+        setUnreadCount(countRes.result);
+      } else if (typeof countRes === 'number') {
+        setUnreadCount(countRes);
+      }
     } catch (error) {
       console.error("Error loading notifications:", error);
     } finally {
@@ -43,7 +70,7 @@ const NotificationPage = () => {
   };
 
   useEffect(() => {
-    fetchNotifications();
+    fetchNotifications(0);
   }, []);
 
   const handleMarkAsRead = async (id) => {
@@ -54,6 +81,7 @@ const NotificationPage = () => {
           notif.id === id ? { ...notif, read: true } : notif
         )
       );
+      setUnreadCount(prev => Math.max(0, prev - 1));
     } catch (error) {
       console.error("Error marking notification as read:", error);
     }
@@ -62,7 +90,11 @@ const NotificationPage = () => {
   const handleDelete = async (id) => {
     try {
       await notificationService.deleteNotification(id);
+      const isUnread = notifications.find(n => n.id === id && !n.read);
       setNotifications((prev) => prev.filter((notif) => notif.id !== id));
+      if (isUnread) {
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      }
     } catch (error) {
       console.error("Error deleting notification:", error);
     }
@@ -74,6 +106,7 @@ const NotificationPage = () => {
       setNotifications((prev) =>
         prev.map((notif) => ({ ...notif, read: true }))
       );
+      setUnreadCount(0);
     } catch (error) {
       console.error("Error marking all notifications as read:", error);
     }
@@ -84,6 +117,7 @@ const NotificationPage = () => {
       try {
         await notificationService.deleteAllNotifications();
         setNotifications([]);
+        setUnreadCount(0);
       } catch (error) {
         console.error("Error deleting all notifications:", error);
       }
@@ -136,14 +170,14 @@ const NotificationPage = () => {
             onClick={() => setActiveTab("all")}
           >
             All
-            <span className="badge">{notifications.length}</span>
+            <span className="badge">{totalElements}</span>
           </button>
           <button
             className={`notification-tab-btn ${activeTab === "unread" ? "active" : ""}`}
             onClick={() => setActiveTab("unread")}
           >
             Unread
-            <span className="badge">{unreadNotifications.length}</span>
+            <span className="badge">{unreadCount}</span>
           </button>
         </div>
       </div>
@@ -178,7 +212,14 @@ const NotificationPage = () => {
                   <Bell size={20} />
                 </div>
                 <div className="notification-item-details">
-                  <h4>{item.title || "Notification"}</h4>
+                  <h4 style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                    {item.title || "Notification"}
+                    {item.relatedCount > 1 && (
+                      <span className="related-count-badge" style={{ fontSize: '11px', backgroundColor: '#e2e8f0', padding: '2px 8px', borderRadius: '10px', fontWeight: 'normal', color: '#475569' }}>
+                        {item.relatedCount} papers
+                      </span>
+                    )}
+                  </h4>
                   <p>{item.message || item.content || ""}</p>
                   <span className="time">{formatTime(item.createdAt || item.time)}</span>
                 </div>
@@ -204,6 +245,29 @@ const NotificationPage = () => {
               </div>
             </div>
           ))}
+          {totalPages > 1 && (
+            <div className="pagination" style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '24px' }}>
+              <button 
+                disabled={page === 0} 
+                onClick={() => fetchNotifications(page - 1)}
+                className="page-nav-btn"
+                style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', cursor: page === 0 ? 'not-allowed' : 'pointer' }}
+              >
+                Previous
+              </button>
+              <span className="page-indicator" style={{ display: 'flex', alignItems: 'center', color: '#64748b', fontSize: '14px' }}>
+                Page {page + 1} of {totalPages}
+              </span>
+              <button 
+                disabled={page === totalPages - 1} 
+                onClick={() => fetchNotifications(page + 1)}
+                className="page-nav-btn"
+                style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', cursor: page === totalPages - 1 ? 'not-allowed' : 'pointer' }}
+              >
+                Next
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

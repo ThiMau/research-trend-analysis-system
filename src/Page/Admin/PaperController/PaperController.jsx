@@ -137,7 +137,9 @@ export default function PaperController() {
       visibilityStatus: paper.visibilityStatus || "VISIBLE",
       journalId: paper.journalId || "",
       fieldId: paper.fieldId || "",
-      topicIds: paper.topics ? topicsList.filter(t => paper.topics.includes(t.topicName)).map(t => t.topicId) : [],
+      topicIds: paper.topics
+        ? paper.topics.map(pt => (typeof pt === "object" && pt !== null ? pt.topicId : topicsList.find(t => t.topicName === pt)?.topicId)).filter(Boolean)
+        : [],
       authorIds: paper.authors ? paper.authors.map(a => a.authorId).join(", ") : "",
       keywords: paper.keywords ? paper.keywords.join(", ") : "",
       publicationType: paper.publicationType || "JOURNAL_ARTICLE",

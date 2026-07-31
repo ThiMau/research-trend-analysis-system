@@ -1,7 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import authService from "../../../Services/authService";
 import "./ForgetPassword.css";
+import Logo from "../../../Picture/Logo.png";
 
 function ForgetPassword() {
     const navigate = useNavigate();
@@ -51,12 +52,11 @@ function ForgetPassword() {
 
             <div className="reset-card">
 
-                <div className="reset-card-brand">
-
-                    <span className="brand-name">
-                        TrendTrack
+                <div className="reset-card-brand" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                    <img src={Logo} alt="Logo" style={{ width: '60px', height: '60px', objectFit: 'contain' }} />
+                    <span className="brand-name" style={{ fontSize: '18px', textAlign: 'center' }}>
+                        Scientific Journal Publication Trend Tracking System
                     </span>
-
                 </div>
 
                 <h1>

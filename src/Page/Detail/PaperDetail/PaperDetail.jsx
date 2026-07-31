@@ -43,8 +43,6 @@ const PaperDetail = () => {
   const [activeTab, setActiveTab] = useState("overview");
   
   // Premium States
-  const [researchGuide, setResearchGuide] = useState(null);
-  const [guideLoading, setGuideLoading] = useState(false);
   const [references, setReferences] = useState([]);
   const [citedBy, setCitedBy] = useState([]);
   const [listsLoading, setListsLoading] = useState(false);
@@ -75,7 +73,6 @@ const PaperDetail = () => {
 
   useEffect(() => {
     if (isPremium && paperId) {
-      fetchResearchGuide();
       fetchReferencesAndCitedBy();
     }
   }, [paperId, isPremium]);
@@ -122,17 +119,7 @@ const PaperDetail = () => {
     }
   };
 
-  const fetchResearchGuide = async () => {
-    try {
-      setGuideLoading(true);
-      const res = await userService.getResearchGuide(paperId);
-      setResearchGuide(res?.result || res);
-    } catch (err) {
-      console.error("Failed to load premium research guide", err);
-    } finally {
-      setGuideLoading(false);
-    }
-  };
+
 
   const fetchReferencesAndCitedBy = async () => {
     try {
@@ -347,12 +334,7 @@ const PaperDetail = () => {
           >
             <BookOpen size={16} /> Overview
           </button>
-          <button 
-            className={`paper-detail-tab-btn ${activeTab === "context" ? "active" : ""}`}
-            onClick={() => setActiveTab("context")}
-          >
-            <Lightbulb size={16} /> Research Context
-          </button>
+
           <button 
             className={`paper-detail-tab-btn ${activeTab === "references" ? "active" : ""}`}
             onClick={() => setActiveTab("references")}
@@ -393,22 +375,26 @@ const PaperDetail = () => {
 
               <div className="tag-list">
                 {paper.topics && paper.topics.length > 0 ? (
-                  paper.topics.map((topicName) => {
-                    const topic = allTopics.find(
-                      t => t.topicName === topicName
-                    );
+                  paper.topics.map((t) => {
+                    const id = typeof t === "object" && t !== null ? t.topicId : null;
+                    const name = typeof t === "object" && t !== null ? t.topicName : t;
 
                     return (
                       <span
-                        key={topicName}
+                        key={id || name}
                         className="meta-topic-tag"
                         onClick={() => {
-                          if (topic) {
-                            navigate(`/topics/${topic.topicId}`);
+                          if (id) {
+                            navigate(`/topics/${id}`);
+                          } else {
+                            const topicObj = allTopics.find(x => x.topicName === name);
+                            if (topicObj) {
+                              navigate(`/topics/${topicObj.topicId}`);
+                            }
                           }
                         }}
                       >
-                        {topicName}
+                        {name}
                       </span>
                     );
                   })
@@ -439,115 +425,6 @@ const PaperDetail = () => {
           </div>
         )}
 
-        {/* Tab Content: Research Context */}
-        {activeTab === "context" && (
-          <div className="tab-pane-content">
-            {!isPremium ? (
-              <div className="locked-feature-container">
-                <div className="locked-icon-wrapper">👑</div>
-                <h3>AI Research & Reading Guide</h3>
-                <p>Upgrade to PREMIUM to unlock smart timelines, recommended reading orders, research ancestry maps, and expert citations insights!</p>
-                <button className="premium-action-btn-orange" onClick={() => navigate("/premium")}>
-                  Unlock Premium Features Now
-                </button>
-              </div>
-            ) : (
-              <div className="premium-card-orange" style={{ marginTop: 0 }}>
-                <h3 className="premium-title-orange">
-                  <span>👑</span> AI Research & Reading Guide
-                </h3>
-                {guideLoading ? (
-                  <div style={{ color: '#64748b' }}>AI is calculating reading guide...</div>
-                ) : researchGuide ? (
-                  <div className="guide-content">
-                    <p style={{ margin: '8px 0 16px 0', fontSize: '14px', color: '#475569' }}>
-                      <strong>Core Research Area:</strong> {researchGuide.researchArea || "N/A"}
-                    </p>
-
-                    {/* Key References */}
-                    {researchGuide.keyReferences && researchGuide.keyReferences.length > 0 && (
-                      <div style={{ marginTop: '20px', marginBottom: '20px' }}>
-                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>🔑 Key References</h4>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                          {researchGuide.keyReferences.map((ref, idx) => (
-                            <div key={ref.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                              <div style={{ flex: 1 }}>
-                                <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{ref.title}</h5>
-                                <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
-                                  Year: {ref.publicationYear} • Citations: {ref.citedByCount}
-                                </p>
-                              </div>
-                              <button 
-                                className="premium-btn-orange-mini"
-                                style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
-                                onClick={() => handleTimelinePaperClick(ref)}
-                              >
-                                📖 View Details
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Reading Path */}
-                    {researchGuide.readingPath && researchGuide.readingPath.length > 0 && (
-                      <div style={{ marginTop: '20px' }}>
-                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>💡 Recommended Reading Path</h4>
-                        <div className="timeline-path">
-                          {researchGuide.readingPath.map((step) => (
-                            <div key={step.order} className="timeline-step">
-                              <div className="timeline-dot"></div>
-                              <div className="timeline-content">
-                                <span className="timeline-meta">Step {step.order + 1}</span>
-                                <h5 
-                                  onClick={() => handleTimelinePaperClick(step.paper)}
-                                  style={{ cursor: 'pointer', color: '#183b72', textDecoration: 'underline' }}
-                                >
-                                  {step.paper?.title}
-                                </h5>
-                                <p><strong>Goal:</strong> {step.purpose}</p>
-                                <p><strong>Reason:</strong> {step.reason}</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Influenced Studies */}
-                    {researchGuide.influencedStudies && researchGuide.influencedStudies.length > 0 && (
-                      <div style={{ marginTop: '24px' }}>
-                        <h4 style={{ color: '#e65100', fontSize: '15px', margin: '0 0 12px 0' }}>📈 Influenced Studies</h4>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                          {researchGuide.influencedStudies.map((study, idx) => (
-                            <div key={study.openAlexId || idx} style={{ padding: '12px', background: 'white', borderRadius: '8px', border: '1px solid #ffe0b2', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-                              <div style={{ flex: 1 }}>
-                                <h5 style={{ margin: '0 0 4px 0', fontSize: '14px', color: '#1e293b' }}>{study.title}</h5>
-                                <p style={{ margin: '0', fontSize: '12px', color: '#64748b' }}>
-                                  Year: {study.publicationYear} • Citations: {study.citedByCount}
-                                </p>
-                              </div>
-                              <button 
-                                className="premium-btn-orange-mini"
-                                style={{ whiteSpace: 'nowrap', alignSelf: 'center' }}
-                                onClick={() => handleTimelinePaperClick(study)}
-                              >
-                                📖 View Details
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div style={{ color: '#64748b', fontSize: '13px' }}>No research guide available for this paper.</div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
 
         {/* Tab Content: References */}
         {activeTab === "references" && (
@@ -821,9 +698,10 @@ const PaperDetail = () => {
                     <div className="preview-topics-wrapper">
                       <label>Related Concepts & Topics</label>
                       <div className="preview-topic-tags">
-                        {previewPaper.topics.map((topic, i) => (
-                          <span key={i} className="preview-topic-tag">{topic}</span>
-                        ))}
+                        {previewPaper.topics.map((topic, i) => {
+                          const name = typeof topic === "object" && topic !== null ? topic.topicName : topic;
+                          return <span key={i} className="preview-topic-tag">{name}</span>;
+                        })}
                       </div>
                     </div>
                   )}
